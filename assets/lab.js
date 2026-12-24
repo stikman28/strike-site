@@ -1,4 +1,4 @@
-// The five live figures in the Swing lab. Each page has one, named by data-lab.
+// The drawn figures in the Swing lab. Each page has one, named by data-lab. The 3D ones are in lab3d.js.
 (() => {
   const lab = document.querySelector('[data-lab]'), S = window.Stikman;
   if (!lab || !S) return;
@@ -200,5 +200,6 @@
       pick($('mode'), mode, v => { mode = v; $('try').hidden = v !== 'try'; $('quiz').hidden = $('next').hidden = v !== 'quiz'; v === 'try' ? tryIt() : newShot(); }); tryIt();
     },
   };
-  labs[lab.dataset.lab]();
+  window.Lab = { player, pick, press, text };
+  if (labs[lab.dataset.lab]) labs[lab.dataset.lab]();
 })();

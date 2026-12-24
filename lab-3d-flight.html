@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ball flight in 3D | STRIKE</title>
+<meta name="description" content="What did my ball just do? Hit a draw or a slice and watch it from behind, from above, or riding along.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://stikman28.github.io/strike-site/lab-3d-flight.html">
+<meta property="og:url" content="https://stikman28.github.io/strike-site/lab-3d-flight.html">
+<meta property="og:image" content="https://stikman28.github.io/strike-site/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Ball flight in 3D">
+<meta property="og:description" content="What did my ball just do? Hit a draw or a slice and watch it from behind, from above, or riding along.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f6b3a">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kalam-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="STRIKE, home">STRIKE</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <a href="learn.html">Learn</a>
+    <a href="lab.html" aria-current="true">Swing lab</a>
+    <a href="practice.html">Practice</a>
+    <a href="book.html">The book</a>
+    <a href="aids.html">Training aids</a>
+    <a href="about.html">About</a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap">
+  <p class="eyebrow"><a href="lab.html">Swing lab</a> · Ball flight in 3D</p>
+  <h1>What did my ball just do?</h1>
+  <noscript><p class="inbook">The live figure needs scripts turned on in your browser. The lessons below work without them.</p></noscript>
+<p class="lede">Hit a shot, then stand anywhere to watch it: behind the ball, high above, off to the side, or riding along. Your last two shots stay in the air so you can compare.</p>
+<div class="lab three" data-lab="3d-flight">
+  <div class="stagebox"><div class="stage" id="stage"></div></div>
+  <div class="side">
+    <div class="seg" role="group" aria-label="Where you watch from" id="views"><button type="button" data-v="behind">Behind the ball</button><button type="button" data-v="above">From above</button><button type="button" data-v="side">From the side</button><button type="button" data-v="ride">Ride along</button></div>
+    <div class="player"><button class="btn go" type="button" id="hit">Hit it again</button></div>
+    <div class="say" aria-live="polite"><h2 id="sayh"></h2><p id="sayp"></p></div>
+    <div class="seg" role="group" aria-label="Pick a shot" id="shots"><span>Pick a shot</span><button type="button" data-v="0,0">Straight</button><button type="button" data-v="1,2">Draw</button><button type="button" data-v="-1,-2">Fade</button><button type="button" data-v="-1,4">Hook</button><button type="button" data-v="1,-4">Slice</button><button type="button" data-v="3,3">Push</button><button type="button" data-v="-3,-3">Pull</button></div>
+    <div class="seg" role="group" aria-label="Club" id="club"><span>Club</span><button type="button" data-v="driver">Driver</button><button type="button" data-v="iron">7-iron</button></div>
+    <div class="control"><label for="face">Clubface points</label><output aria-live="off" id="faceo"></output><input id="face" type="range" min="-4" max="4" step="1" value="1"></div>
+    <div class="control"><label for="path">Club travels</label><output aria-live="off" id="patho"></output><input id="path" type="range" min="-4" max="4" step="1" value="2"></div>
+  </div>
+</div>  <p class="small">An illustration of the principle, not measured flight data.</p>
+  <div class="after">
+    <div><h2>The lessons behind it</h2><ul><li><a href="tenet-1-the-grip.html">Tenet 1: The grip</a></li><li><a href="tenet-8-start-down-from-the-ground.html">Tenet 8: Start down from the ground</a></li><li><a href="learn-ch7-ball-flight.html">Chapter 7: Ball Flight: The Geometry of the Strike</a></li></ul></div>
+    <a class="labcard" href="lab-levers.html"><span><small>Next in the lab</small><b>What moves the club?</b>Play the swing, slow it down, and light up one lever at a time.</span></a>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <div><b class="brand">STRIKE</b><p>The Golf Swing is a Body Language<br>by Bruce Bird</p></div>
+    <div><p><b>Book news by email</b><br>The sign-up is coming soon.</p>
+</div>
+    <div class="small"><a href="range-cards.html">Range cards</a><a href="privacy.html">Privacy</a><a href="about.html">About</a></div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/stikman.js"></script><script src="assets/lab.js"></script><script type="module" src="assets/lab3d.js"></script></body>
+</html>

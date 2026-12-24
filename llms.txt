@@ -33,6 +33,8 @@
 
 ## Live figures
 
+- [The swing in 3D](https://stikman28.github.io/strike-site/lab-3d-swing.html): What does the swing look like from every side? Walk around Stikman, or look through the golfer's own eyes.
+- [Ball flight in 3D](https://stikman28.github.io/strike-site/lab-3d-flight.html): What did my ball just do? Hit a draw or a slice and watch it from behind, from above, or riding along.
 - [The swing levers](https://stikman28.github.io/strike-site/lab-levers.html): What moves the club? Play the swing, slow it down, and light up one lever at a time.
 - [Speed and the width of the arc](https://stikman28.github.io/strike-site/lab-speed.html): Where does clubhead speed come from? Turn faster, or keep the left arm long, and watch what the clubhead does.
 - [Pressure under your feet](https://stikman28.github.io/strike-site/lab-pressure.html): How do I use the ground? Step through the five checkpoints and see where the pressure goes.

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The swing in 3D | STRIKE</title>
+<meta name="description" content="What does the swing look like from every side? Walk around Stikman, or look through the golfer&#39;s own eyes.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://stikman28.github.io/strike-site/lab-3d-swing.html">
+<meta property="og:url" content="https://stikman28.github.io/strike-site/lab-3d-swing.html">
+<meta property="og:image" content="https://stikman28.github.io/strike-site/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="The swing in 3D">
+<meta property="og:description" content="What does the swing look like from every side? Walk around Stikman, or look through the golfer&#39;s own eyes.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f6b3a">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kalam-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="STRIKE, home">STRIKE</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <a href="learn.html">Learn</a>
+    <a href="lab.html" aria-current="true">Swing lab</a>
+    <a href="practice.html">Practice</a>
+    <a href="book.html">The book</a>
+    <a href="aids.html">Training aids</a>
+    <a href="about.html">About</a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap">
+  <p class="eyebrow"><a href="lab.html">Swing lab</a> · The swing in 3D</p>
+  <h1>What does the swing look like from every side?</h1>
+  <noscript><p class="inbook">The live figure needs scripts turned on in your browser. The lessons below work without them.</p></noscript>
+<p class="lede">A page shows one side of the swing. Here you can walk around it. Drag the picture sideways, or pick a place to stand.</p>
+<div class="lab three" data-lab="3d-swing">
+  <div class="stagebox"><div class="stage" id="stage"></div></div>
+  <div class="side">
+    <div class="seg" role="group" aria-label="Where you stand" id="views"><button type="button" data-v="face">Face on</button><button type="button" data-v="line">Down the line</button><button type="button" data-v="top">From above</button><button type="button" data-v="back">From behind</button><button type="button" data-v="eyes">Your own eyes</button></div>
+<div class="player">
+  <button class="btn go" type="button" id="play">Play</button>
+  <button class="btn" type="button" id="slow" aria-pressed="true">Slow motion</button>
+  <label for="t">Swing</label><input id="t" type="range" min="0" max="1000" value="0" aria-label="Move through the swing">
+</div>    <div class="steps" role="group" aria-label="Positions" id="steps"></div>
+    <div class="say" aria-live="polite"><h2 id="sayh">Address</h2><p id="sayp"></p></div>
+    <fieldset class="keys"><legend>Show</legend>
+      <label class="k-all"><input type="checkbox" value="levers" checked> Levers in color</label>
+      <label class="k-s"><input type="checkbox" value="circle"> Shoulder circle</label>
+      <label class="k-c"><input type="checkbox" value="path" checked> Clubhead path</label>
+      <label class="k-go"><input type="checkbox" value="plane"> Swing plane</label>
+    </fieldset>
+    <div class="viewnote" aria-live="polite"><b id="viewh"></b> <span id="viewp"></span></div>
+  </div>
+</div>  <p class="small">An illustration of the principle, not measured swing data.</p>
+  <div class="after">
+    <div><h2>The lessons behind it</h2><ul><li><a href="tenet-4-a-steady-head-not-a-still-one.html">Tenet 4: A steady head, not a still one</a></li><li><a href="tenet-6-the-backswing-turn.html">Tenet 6: The backswing turn</a></li><li><a href="tenet-8-start-down-from-the-ground.html">Tenet 8: Start down from the ground</a></li><li><a href="tenet-10-impact-stay-behind-the-ball.html">Tenet 10: Impact: stay behind the ball</a></li><li><a href="learn-ch5-levers.html">Chapter 5: Golf Swing Levers and Leverage Explained</a></li></ul></div>
+    <a class="labcard" href="lab-3d-flight.html"><span><small>Next in the lab</small><b>What did my ball just do?</b>Hit a draw or a slice and watch it from behind, from above, or riding along.</span></a>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <div><b class="brand">STRIKE</b><p>The Golf Swing is a Body Language<br>by Bruce Bird</p></div>
+    <div><p><b>Book news by email</b><br>The sign-up is coming soon.</p>
+</div>
+    <div class="small"><a href="range-cards.html">Range cards</a><a href="privacy.html">Privacy</a><a href="about.html">About</a></div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/stikman.js"></script><script src="assets/lab.js"></script><script type="module" src="assets/lab3d.js"></script></body>
+</html>
