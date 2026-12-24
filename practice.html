@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice | STRIKE</title>
+<meta name="description" content="A pendulum-swing pacer that counts and breathes with you, a session template, and a simple practice log.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://stikman28.github.io/strike-site/practice.html">
+<meta property="og:url" content="https://stikman28.github.io/strike-site/practice.html">
+<meta property="og:image" content="https://stikman28.github.io/strike-site/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Practice">
+<meta property="og:description" content="A pendulum-swing pacer that counts and breathes with you, a session template, and a simple practice log.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f6b3a">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kalam-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="STRIKE, home">STRIKE</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <a href="learn.html">Learn</a>
+    <a href="lab.html">Swing lab</a>
+    <a href="practice.html" aria-current="page">Practice</a>
+    <a href="book.html">The book</a>
+    <a href="aids.html">Training aids</a>
+    <a href="about.html">About</a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap">
+  <h1>Practice</h1>
+  <p class="lede">Pendulum swings: the club goes back and through, back and through, without a stop. Breathe in going back, and let a slow, steady breath out coming through. Stikman keeps the count.</p>
+  <noscript><p class="inbook">The pacer needs scripts turned on in your browser. Count your own sets of 10, 25 and 50.</p></noscript>
+  <div class="lab pacer" id="pacer">
+    <div class="stagebox"><div class="stage" id="pstage"><svg viewBox="50 40 500 545" role="img" aria-label="Stikman in an athletic setup"><ellipse cx="300" cy="568" rx="190" ry="10" fill="var(--line)"/><ellipse cx="236" cy="562" rx="34" ry="9" fill="var(--ink)" fill-opacity="0.35"/><ellipse cx="366" cy="562" rx="34" ry="9" fill="var(--ink)" fill-opacity="0.35"/><line x1="335" y1="365" x2="350" y2="465" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="350" y1="465" x2="358" y2="558" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="265" y1="365" x2="252" y2="465" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="252" y1="465" x2="242" y2="558" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="358" y1="558" x2="382" y2="560" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="242" y1="558" x2="218" y2="560" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="265" y1="365" x2="335" y2="365" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="300" y1="250" x2="300" y2="365" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><circle cx="312.3" cy="551" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/><line x1="242.3" y1="256.1" x2="282.6" y2="310.8" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="282.6" y1="310.8" x2="326.2" y2="370.1" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="242.3" y1="256.1" x2="357.7" y2="243.9" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="357.7" y1="243.9" x2="326.2" y2="370.1" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" /><line x1="326.2" y1="370.1" x2="308.3" y2="541.1" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" /><path d="M308.3 541.1 l-15.9 -1.7" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><circle cx="296" cy="188" r="34" fill="var(--bg)" stroke="var(--ink)" stroke-width="8"/><circle cx="286" cy="184" r="3.5" fill="var(--ink)"/><circle cx="306" cy="184" r="3.5" fill="var(--ink)"/><path d="M260 178 A36 36 0 0 1 332 178 Z" fill="var(--ink)"/><path d="M326 177 q22 -2 36 6" stroke="var(--ink)" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M287 200 q9 7 18 0" stroke="var(--ink)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+      <div class="breath" aria-hidden="true"><b id="count">0</b><span id="breathe">Ready</span></div></div></div>
+    <div class="side">
+      <div class="ctas gostop"><button class="btn go" type="button" id="start">Start the set</button><button class="btn" type="button" id="stop" hidden>Stop</button></div>
+      <p class="say" id="pmsg" aria-live="polite">Pick a pace you can breathe with. Start with 10. Do fewer or more to suit your goals and your fitness.</p>
+      <div class="seg" role="group" aria-label="Length" id="len"><span>Length</span><button type="button" data-v="0">Waist high</button><button type="button" data-v="1">Three-quarter</button></div>
+      <div class="seg" role="group" aria-label="Set" id="set"><span>Set</span><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button><button type="button" data-v="50">50</button></div>
+      <div class="seg" role="group" aria-label="Pace" id="pace"><span>Pace</span><button type="button" data-v="5">Easy</button><button type="button" data-v="4">Steady</button><button type="button" data-v="3.2">Brisk</button></div>
+      <label class="check"><input type="checkbox" id="click"> Click when the club clips the tee</label>
+    </div>
+  </div>
+</section>
+<section class="wrap split">
+  <div>
+    <h2>A session, in order</h2>
+    <p>The same order every time, each step preparing you for the next.</p>
+    <ol class="session"><li><b>Stretches</b></li><li><b>Stances</b> Hold each one, longest just before impact</li><li><b>Pendulum swings</b> Sets of 10, 25 and 50</li><li><b>Dry swings</b> One or two drills your swing needs today</li><li><b>Ball striking</b> Hold your finish after every swing</li></ol>
+    <p>The full program, with every stretch and drill, is in <a href="learn-ch8-prepare-and-practice.html">Chapter 8</a> of the book.</p>
+  </div>
+  <div>
+    <h2>Your practice log</h2>
+    <p>Kept on this device only. Finished pendulum sets are added for you.</p>
+    <form class="logform" id="logform"><label for="note">What did you work on?</label><div><input id="note" maxlength="80" autocomplete="off" required><button class="btn">Add</button></div></form>
+    <ul class="log" id="log"></ul>
+    <p id="logtotal" class="small"></p>
+    <button class="linkish" type="button" id="clear" hidden>Clear the log</button>
+  </div>
+</section>
+<section class="turf"><div class="wrap feature"><div><h2>Take a card to the range</h2><p>One card per chapter, with only what you need in front of the ball.</p><a class="btn go" href="range-cards.html">See the range cards</a></div></div></section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <div><b class="brand">STRIKE</b><p>The Golf Swing is a Body Language<br>by Bruce Bird</p></div>
+    <div><p><b>Book news by email</b><br>The sign-up is coming soon.</p>
+</div>
+    <div class="small"><a href="range-cards.html">Range cards</a><a href="privacy.html">Privacy</a><a href="about.html">About</a></div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/stikman.js"></script><script src="assets/practice.js"></script></body>
+</html>
