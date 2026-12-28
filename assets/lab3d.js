@@ -55,16 +55,17 @@ function rod(parent, m, r) { // a round-ended bar between two points
   g.set = (p, q) => { const A = V(p), B = V(q), d = B.clone().sub(A), l = d.length(); a.position.copy(A); b.position.copy(B); bar.position.copy(A).addScaledVector(d, .5); bar.scale.set(r, l || 1e-4, r); if (l) bar.quaternion.setFromUnitVectors(UP, d.divideScalar(l)); };
   g.dye = x => { bar.material = a.material = b.material = x; }; return g;
 }
-function sign(words, size, name) { // words lying flat or standing, in the site's handwriting
+function sign(words, size, name) { // words lying flat or standing, in the visitor's heading font
   const c = document.createElement('canvas'), x = c.getContext('2d'), tex = new T.CanvasTexture(c), m = new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: T.DoubleSide }), o = mesh(new T.PlaneGeometry(1, 1), m);
   tex.colorSpace = T.SRGBColorSpace;
-  o.redo = () => { x.font = '700 96px Kalam,cursive'; c.width = x.measureText(words).width + 24; c.height = 130; x.font = '700 96px Kalam,cursive'; x.fillStyle = name[0] === '#' ? name : css(name); x.fillText(words, 12, 96); tex.dispose(); tex.needsUpdate = true; o.scale.set(size * c.width / c.height, size, 1); };
+  o.redo = () => { x.font = '700 96px ' + css('--head'); c.width = x.measureText(words).width + 24; c.height = 130; x.font = '700 96px ' + css('--head'); x.fillStyle = name[0] === '#' ? name : css(name); x.fillText(words, 12, 96); tex.dispose(); tex.needsUpdate = true; o.scale.set(size * c.width / c.height, size, 1); };
   o.redo(); return o;
 }
 function recolor(st, signs) {
   const go = () => { paints.forEach(([m, n]) => m.color.set(css(n))); signs.forEach(s => s.redo()); st.draw(); };
-  dark.addEventListener('change', go); new MutationObserver(go).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  document.fonts.load('700 96px Kalam').then(go, () => {});
+  const all = () => { go(); document.fonts.load('700 96px ' + css('--head')).then(go, () => {}); };
+  dark.addEventListener('change', go); new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-font'] });
+  all();
 }
 // a line through the air; upto(k) shows it as far as its k-th point (tubes are cut by length, not by point)
 function tube(pts, r, m, parent) {

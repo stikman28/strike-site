@@ -13,9 +13,10 @@
 <meta property="og:title" content="Chinese Kungfu and Lessons I&#39;ve Learned from Shifu Yan Lei">
 <meta property="og:description" content="Shifu Yan Lei grew up in the Shaolin Monastery and now teaches from London. I have trained with him online since 2023, and he gave me the idea in this…">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#1f6b3a">
+<meta name="theme-color" content="#0f3b27">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/kalam-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/view.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "author": {"@type": "Person", "name": "Bruce Bird"}, "description": "Shifu Yan Lei grew up in the Shaolin Monastery and now teaches from London. I have trained with him online since 2023, and he gave me the idea in this\u2026", "headline": "Chinese Kungfu and Lessons I\u0027ve Learned from Shifu Yan Lei", "isAccessibleForFree": true, "isBasedOn": {"@type": "Book", "name": "STRIKE: The Golf Swing is a Body Language"}}</script>
 </head>
@@ -33,6 +34,23 @@
     <a href="aids.html">Training aids</a>
     <a href="about.html">About</a>
   </nav>
+  <button class="viewbtn" type="button" aria-expanded="false" aria-controls="view" hidden><b aria-hidden="true">Aa</b> View</button>
+  <div class="view" id="view" role="group" aria-label="Viewing options" hidden>
+    <fieldset>
+      <legend>Font</legend>
+      <label data-font="performance"><input type="radio" name="font" value="performance" checked><span>Performance</span></label>
+      <label data-font="publisher"><input type="radio" name="font" value="publisher"><span>Publisher</span></label>
+      <label data-font="studio"><input type="radio" name="font" value="studio"><span>Studio</span></label>
+      <label data-font="handwritten"><input type="radio" name="font" value="handwritten"><span>Handwritten</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Light or dark</legend>
+      <label><input type="radio" name="theme" value="device" checked><span>Same as my device</span></label>
+      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+    </fieldset>
+    <button class="btn" type="button">Done</button>
+  </div>
 </header>
 <main id="main">
 <article class="wrap prose">

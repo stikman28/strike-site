@@ -7,7 +7,7 @@ const COL = { s: 'var(--sh)', a: 'var(--arm)', c: 'var(--club)', r: 'var(--rt)' 
 const col = k => COL[k];
 const rad=d=>d*Math.PI/180,dir=d=>[-Math.sin(rad(d)),Math.cos(rad(d))],r1=n=>Math.round(n*10)/10;
 const L=(a,b,c,w,x='')=>`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
-const T=(x,y,s,o={})=>`<text x="${r1(x)}" y="${r1(y)}" text-anchor="${o.a||'middle'}" font-family="Kalam,cursive" font-size="${o.f||24}" fill="${o.c||'var(--ink)'}">${s}</text>`;
+const T=(x,y,s,o={})=>`<text x="${r1(x)}" y="${r1(y)}" text-anchor="${o.a||'middle'}" font-family="var(--head)" font-size="${o.f||24}" fill="${o.c||'var(--ink)'}">${s}</text>`;
 const dot=(q,r=7)=>`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>`;
 const arrow=(a,b,c,w=5)=>{const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),h=16;return L(a,b,c,w)+`<path d="M${r1(b[0]-h*Math.cos(ang-.5))} ${r1(b[1]-h*Math.sin(ang-.5))} L${r1(b[0])} ${r1(b[1])} L${r1(b[0]-h*Math.cos(ang+.5))} ${r1(b[1]-h*Math.sin(ang+.5))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`};
 
