@@ -66,13 +66,13 @@
         [.25, 'Going back', 'Going back: the pushes switch', 'Your feet turn your hips. The right foot pushes forward, toward the ball, and the left foot pushes back. The hips turn right, and the left knee moves toward the ball.'],
         [A.top, 'Top', 'The top: ready to push', 'The turn has carried the pressure to the inside of the right foot, where you can use it. If it rolls to the outer edge, you have swayed.'],
         [.485, 'Push 1', 'Push 1: down through the right foot', 'This starts the downswing. While the arms are still up, the right foot pushes down and back, away from the ball. The hips go a few inches toward the target and begin to turn left, and that sets your left foot.'],
-        [.605, 'Push 2', 'Push 2: down through the left foot', 'Now the left foot pushes down and forward, toward the ball. The leg firms up into a post, and the hips finish their turn around it. The turn releases the four levers.'],
+        [.605, 'Push 2', 'Push 2: down through the left foot', 'The left foot has taken over, pushing down and forward, toward the ball. The leg firms up into a post and the shift stops there, but the hips keep turning around it. The turn releases the four levers.'],
         [S.HIT, 'Impact', 'Impact: braced on the left', 'You are still pushing down on the left. The leg is firm, the hips are open, the upper body has stayed back, and the turn is lifting the right heel.'],
         [A.finish, 'Finish', 'Finish: balanced on the left', 'The hips have turned all the way, and you stand on the left foot with only the right toe touching. If that feels easy, both pushes were on time.'],
       ], t => {
         // how hard each foot is pushing down, 0 to 1: the right one starts the downswing, the left one finishes the hip turn
         const up = (a, b) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
-        const one = up(.43, .475) * (1 - up(.51, .565)), two = up(.54, .6) * (1 - up(.7, .8));
+        const one = up(.43, .475) * (1 - up(.51, .57)), two = up(.495, .56) * (1 - up(.7, .8));
         const s = S.swing(t), g = S.geo(s.p, { Lc: S.reach(t) }), f = (t - S.HIT) / .045, lb = s.lb, p = [lb.pads[0] + (.92 - lb.pads[0]) * one, lb.pads[1] * (1 - .5 * one) + (.97 - lb.pads[1] * (1 - .5 * one)) * two];
         // the ground in cross section, with the push going down into it
         const push = (x, k, w) => k < .03 ? '' : `<g opacity="${Math.min(1, k * 1.6).toFixed(2)}">` + S.arrow([x, 582], [x, 590 + 60 * k], '#ffd43b', 13) + `</g><text x="${x + (w ? 26 : -26)}" y="632" text-anchor="${w ? 'start' : 'end'}" font-size="29" font-weight="700" fill="#fff" opacity="${k.toFixed(2)}">push down</text>`;
@@ -88,6 +88,7 @@
         $('feet').innerHTML = paint('-38 -44 496 234', 'Your feet from above, as you see them looking down: the ball in front of your toes, the target on your left, the left foot nearer to it. A foot fills in as it carries more pressure, a ring marks the foot that is pushing down, and arrows show which way each foot pushes to turn the hips.', way(356, 402, true, back) + way(70, 26, false, back) + way(356, 402, false, down) + way(70, 26, true, down) + ring(290, one) + ring(140, two) + foot(290, 78, 0, p[0], inside) + foot(140, 78, 1, p[1], 0) + `<circle cx="212" cy="-22" r="9" fill="var(--bg)" stroke="var(--soft)" stroke-width="3"/>`
           + name(290, 'right', one, 1) + name(136, 'left', two, 2) + S.arrow([64, -22], [16, -22], 'var(--soft)', 3) + S.T(42, 8, 'target', { f: 21, c: 'var(--soft)' }) + S.T(350, -14, 'looking down', { f: 21, c: 'var(--soft)' }));
       }, [
+        [.51, .56, 'Both feet, for a moment', 'The pushes overlap. The right foot is letting go of its push as the left foot takes hold of the ground.'],
         [S.HIT + .012, .84, 'Through: the turn finishes', 'The push on the left has carried the hips all the way around. The right heel comes up because of the turn, while you stay tall over a firm left leg.'],
       ]);
     },
@@ -115,7 +116,7 @@
       const hitI = Math.round(S.HIT * NT), full = speeds('all'), top = Math.max(...full.C);
 
       // the order of things: when each part is set going back, and when it lets go coming down
-      const ROWS = [['g', 'The ground', 'var(--turf2)', .08, .43, .43, .54, .56, .70], ['h', 'Hips', 'var(--ink)', .02, .43, .45, .64], ['s', 'Shoulder line', 'var(--sh)', 0, .43, .49, .68], ['a', 'Left arm', 'var(--arm)', .05, .43, .53, .70], ['r', 'Right arm', 'var(--rt)', .14, .43, .56, .72], ['c', 'Club', 'var(--club)', .1, .43, .59, .665]];
+      const ROWS = [['g', 'The ground', 'var(--turf2)', .08, .43, .43, .555, .525, .70], ['h', 'Hips', 'var(--ink)', .02, .43, .45, .64], ['s', 'Shoulder line', 'var(--sh)', 0, .43, .49, .68], ['a', 'Left arm', 'var(--arm)', .05, .43, .53, .70], ['r', 'Right arm', 'var(--rt)', .14, .43, .56, .72], ['c', 'Club', 'var(--club)', .1, .43, .59, .665]];
       const X = t => 176 + 412 * (t < .43 ? t / .43 * .3 : t < .76 ? .3 + (t - .43) / .33 * .53 : .83 + (t - .76) / .24 * .17), // the way down gets the room
          chart = t => {
         const off = HOW[how].off || [], v = speeds(how), base = 408, Y = q => base - 128 * q / top;
