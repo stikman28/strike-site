@@ -12,26 +12,27 @@
 
   // a swing that plays, pauses, slows down and can be dragged; stops = [[time, name, words]]
   function player(stops, draw, between) {
-    let t = 0, raf = 0, last = 0, slow = true;
-    const b = $('play'), range = $('t'), steps = $('steps');
+    let t = 0, raf = 0, last = 0, slow = true, near = -1;
+    const b = $('play'), range = $('t'), steps = $('steps'), say = lab.querySelector('.say');
     steps.innerHTML = stops.map((s, i) => `<button type="button" data-i="${i}">${s[1]}</button>`).join('');
+    steps.dataset.n = stops.length;
     const show = () => {
-      let near = 0; stops.forEach((s, i) => { if (Math.abs(s[0] - t) < Math.abs(stops[near][0] - t)) near = i; });
-      steps.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === near));
-      if (!raf) { const w = between && between.find(b => t > b[0] && t < b[1]) || stops[near]; text('sayh', w[2]); text('sayp', w[3]); }
-      range.value = Math.round(t * 1000); range.setAttribute('aria-valuetext', stops[near][1]);
-      draw(t);
+      let n = 0; stops.forEach((s, i) => { if (Math.abs(s[0] - t) < Math.abs(stops[n][0] - t)) n = i; });
+      if (n !== near) { near = n; steps.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === n)); range.setAttribute('aria-valuetext', stops[n][1]); }
+      // while it plays, the words follow from position to position; at rest they can also describe the moments in between
+      const w = !raf && between && between.find(b => t > b[0] && t < b[1]) || stops[n]; text('sayh', w[2]); text('sayp', w[3]);
+      range.value = Math.round(t * 1000); draw(t);
     };
-    const halt = () => { cancelAnimationFrame(raf); raf = 0; b.textContent = 'Play'; show(); };
+    const halt = () => { cancelAnimationFrame(raf); raf = 0; b.textContent = t >= .995 ? 'Play again' : 'Play'; say.setAttribute('aria-live', 'polite'); };
     const tick = now => {
-      const dt = last ? Math.min(60, now - last) : 16; last = now; t += dt / (slow ? 6500 : 2300);
-      if (t >= 1) { t = 1; return halt(); }
-      show(); raf = requestAnimationFrame(tick);
+      const dt = last ? Math.min(60, now - last) : 16; last = now; t += dt / (slow ? 8000 : 2300);
+      if (t >= 1) { t = 1; halt(); return show(); }
+      raf = requestAnimationFrame(tick); show();
     };
-    b.addEventListener('click', () => { if (raf) return halt(); if (t >= .995) t = 0; last = 0; b.textContent = 'Pause'; raf = requestAnimationFrame(tick); });
-    $('slow').addEventListener('click', e => { slow = !slow; e.currentTarget.setAttribute('aria-pressed', slow); });
-    range.addEventListener('input', () => { if (raf) { cancelAnimationFrame(raf); raf = 0; b.textContent = 'Play'; } t = range.value / 1000; show(); });
-    steps.addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; if (raf) { cancelAnimationFrame(raf); raf = 0; b.textContent = 'Play'; } t = stops[x.dataset.i][0]; show(); });
+    b.addEventListener('click', () => { if (raf) { halt(); return show(); } if (t >= .995) t = 0; last = 0; b.textContent = 'Pause'; say.setAttribute('aria-live', 'off'); raf = requestAnimationFrame(tick); });
+    pick($('pace'), 'slow', v => { slow = v === 'slow'; });
+    range.addEventListener('input', () => { t = range.value / 1000; halt(); show(); });
+    steps.addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; t = stops[x.dataset.i][0]; halt(); show(); });
     show(); return show;
   }
   const A = S.AT, BOX = '40 -20 540 610';
@@ -44,13 +45,13 @@
         [A.address, 'Address', 'Address: your starting angle', 'Look at the angle where the blue line meets the orange one. Wherever you set it here, the swing comes back to it.'],
         [A.takeaway, 'Takeaway', 'Takeaway: the hinge sets', 'Body, arms and club leave together. The left arm stays long and the wrist begins to hinge.'],
         [A.top, 'Top', 'Top: folded and set', 'The angle between shoulder line and left arm has narrowed. The wrist has hinged, so club and left arm make a square corner, and the right arm has folded.'],
-        [A.lap, 'Coming down', 'Coming down: the hinge holds', 'Hips lead, then shoulders, then arms. The turn starts opening the master lever while the wrist hinge holds.'],
+        [A.lap, 'Down', 'Coming down: the hinge holds', 'Hips lead, then shoulders, then arms. The turn starts opening the master lever while the wrist hinge holds.'],
         [S.HIT, 'Impact', 'Impact: one long lever', 'The master lever is back to its starting angle, and the hinge has released. Left arm and club are very nearly one straight line.'],
-        [A.after, 'After', 'After: it keeps opening', 'The master lever keeps opening and both arms extend down the line. The right shoulder takes the place of the left.'],
+        [A.after, 'Through', 'Through: it keeps opening', 'The master lever keeps opening and both arms extend down the line. The right shoulder takes the place of the left.'],
         [A.finish, 'Finish', 'Finish: in balance', 'The arms fold in a gentle recoil, and you stop on your left foot, in balance.'],
       ], t => { S.look = look; stage.innerHTML = paint(BOX, 'Stikman swinging, with the chosen levers in color', S.figure(t, { on: on() })); }, [
-        [.612, S.HIT - .012, 'Release: the hinge lets go', 'Near the ball the club pulls outward and the wrist hinge opens for the last burst of clubhead speed.'],
-        [S.HIT + .012, .735, 'Through the ball', 'The left arm and club pass the ball as one long lever, and both arms start to reach down the line.'],
+        [.6, S.HIT - .012, 'Release: the hinge lets go', 'Near the ball the club pulls outward and the wrist hinge opens for the last burst of clubhead speed.'],
+        [S.HIT + .012, .72, 'Past the ball', 'The left arm and club pass the ball as one long lever, and both arms start to reach down the line.'],
       ]);
       keys.forEach(k => k.addEventListener('change', show));
       pick($('looks'), look, v => { look = v; show(); });
@@ -60,14 +61,14 @@
       const foot = (x, y, lead, dark, inside) => `<g transform="translate(${x} ${y}) scale(1 -1) rotate(${lead ? 24 : 4})"><path id="f${lead}" d="M0-62C20-62 26-42 25-22C24-4 17 6 18 26C19 48 12 60 0 60S-19 48-18 26C-17 6-24-4-25-22C-26-42-20-62 0-62Z" fill="var(--ink)" fill-opacity="${dark.toFixed(2)}" stroke="var(--ink)" stroke-width="4"/>${inside > .02 ? `<path d="M22-38Q29-14 17 8" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round" opacity="${inside.toFixed(2)}"/>` : ''}</g>`;
       player([
         [A.address, 'Address', 'Address: balanced', 'The same under each foot, toward the front, with soft knees. Start out of balance and you have nothing to push from.'],
-        [A.top, 'The top', 'The top: inside of the right foot', 'The turn has carried the pressure across to the inner edge, where you can use it. If it rolls to the outer edge, you have swayed.'],
-        [.46, 'Start down', 'The start down: the push', 'The right foot pushes first, while the arms are still up. The hips go a few inches and begin to turn.'],
+        [A.top, 'Top', 'The top: inside of the right foot', 'The turn has carried the pressure across to the inner edge, where you can use it. If it rolls to the outer edge, you have swayed.'],
+        [.5, 'Down', 'The start down: the push', 'The right foot pushes first, while the arms are still up. The hips go a few inches and begin to turn.'],
         [S.HIT, 'Impact', 'Impact: braced on the left', 'The left foot has most of the pressure and the left leg is firm. The upper body has stayed back, and the turn is lifting the right heel.'],
-        [A.finish, 'Finish', 'The finish: balanced on the left', 'You stand on the left foot with only the right toe touching. If that feels easy, your push was on time.'],
+        [A.finish, 'Finish', 'Finish: balanced on the left', 'You stand on the left foot with only the right toe touching. If that feels easy, your push was on time.'],
       ], t => {
         const s = S.swing(t), p = s.lb.pads;
         stage.innerHTML = paint(BOX, 'Stikman swinging, with darker pads under the foot that carries more pressure', S.figure(t, { turn: true }));
-        const inside = Math.max(0, 1 - Math.abs(t - .42) / .16);
+        const inside = Math.max(0, 1 - Math.abs(t - A.top) / .16);
         $('feet').innerHTML = paint('0 0 420 184', 'Your feet from above. The darker foot carries more pressure. The ball is below the toes.', foot(130, 78, 0, p[0], inside) + foot(280, 78, 1, p[1], 0)
           + S.T(130, 172, 'right foot', { f: 22 }) + S.T(286, 172, 'left foot', { f: 22 }) + S.arrow([352, 40], [404, 40], 'var(--soft)', 3) + S.T(378, 70, 'target', { f: 21, c: 'var(--soft)' }));
       }, [
@@ -77,30 +78,33 @@
     },
 
     speed() {
-      const turn = $('turn'), arm = $('arm'), hub = [300, 250];
+      const turn = $('turn'), arm = $('arm'), hub = [300, 250]; let u = 1, raf = 0;
       const draw = () => {
         const drop = 552 - S.geo({ a: -6, b: 0, r: 0, th: 18, dn: 1 }).C[1];
         const w = .55 + .9 * turn.value / 100, La = 92 + 38 * arm.value / 100, start = { w: 1, La: 130 };
         const at = La => S.geo({ a: -6, b: 0, r: 0, th: 18, dn: 1 }, { La, Lc: 172 + drop });
         const g = at(La), R = q => Math.hypot(q[0] - hub[0], q[1] - hub[1]), ang = q => Math.atan2(q[1] - hub[1], q[0] - hub[0]);
-        const arc = (q, c, k) => { let s = ''; const R0 = R(q), a0 = ang(q), d = .2 * w; const pt = i => [hub[0] + Math.cos(a0 + d * i) * R0, hub[1] + Math.sin(a0 + d * i) * R0];
-          const pts = []; for (let i = 0; i <= 48; i++) pts.push(pt(i / 8)); s += `<polyline points="${pts.map(p => p.map(r).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>`;
-          for (let i = 1; i <= 6; i++) { const p = pt(i); s += `<circle cx="${r(p[0])}" cy="${r(p[1])}" r="${k}" fill="${c}"/>`; } return s; };
+        const arc = (q, c, k) => { let s = ''; const R0 = R(q), a0 = ang(q), d = .2 * w, pt = i => [hub[0] + Math.cos(a0 + d * i) * R0, hub[1] + Math.sin(a0 + d * i) * R0], line = m => { const p = []; for (let i = 0; i <= 48; i++) p.push(pt(i / 48 * m).map(r).join(',')); return p.join(' '); };
+          s += `<polyline points="${line(6)}" fill="none" stroke="${c}" stroke-width="3" opacity=".3"/><polyline points="${line(6 * u)}" fill="none" stroke="${c}" stroke-width="4"/>`;
+          for (let i = 0; i <= 6 * u + 1e-6; i++) { const p = pt(i); s += `<circle cx="${r(p[0])}" cy="${r(p[1])}" r="${k}" fill="${c}" stroke="var(--panel)" stroke-width="2.5"/>`; }
+          if (u < 1) { const p = pt(6 * u); s += `<circle cx="${r(p[0])}" cy="${r(p[1])}" r="${k + 5}" fill="${c}"/>`; } return s; };
         const lb = S.LB.impact;
         stage.innerHTML = paint('-70 60 620 530', 'Stikman at impact with the paths of the hands and the clubhead marked in equal slices of time',
-          arc(g.P, 'var(--arm)', 7) + arc(g.C, 'var(--club)', 9) + S.man(g, { on: 'ac', lb, bx: at(130).C[0] + 13 }) + `<circle cx="300" cy="250" r="8" fill="var(--ink)"/>`
+          S.man(g, { on: 'ac', lb, bx: at(130).C[0] + 13 }) + `<circle cx="300" cy="250" r="8" fill="var(--ink)"/>` + arc(g.P, 'var(--arm)', 8) + arc(g.C, 'var(--club)', 9)
           + S.T(-50, 100, 'orange: hands', { a: 'start', f: 25 }) + S.T(-50, 132, 'red: clubhead', { a: 'start', f: 25 }));
         const top = 1.45 * R(at(130).C), pc = v => (100 * v / top).toFixed(1), o = at(start.La);
         $('bars').innerHTML = [['Hands', 'P', '--arm'], ['Clubhead', 'C', '--club']].map(([n, k, c]) => `<p>${n} speed</p><div role="img" aria-label="${n} speed, ${Math.round(100 * w * R(g[k]) / top)} out of 100"><i style="width:${pc(w * R(g[k]))}%;background:var(${c})"></i><u style="left:${pc(R(o[k]))}%"></u></div>`).join('');
         const v = +turn.value, a = +arm.value;
         text('turno', v < 25 ? 'slow' : v < 45 ? 'easy' : v < 60 ? 'steady' : v < 85 ? 'quick' : 'fast'); text('armo', a > 90 ? 'long and relaxed' : a >= 60 ? 'a little bent' : 'folded');
         turn.setAttribute('aria-valuetext', $('turno').textContent); arm.setAttribute('aria-valuetext', $('armo').textContent);
-        text('sayp', a < 60 ? 'The arm has folded, so the circle is smaller and the clubhead covers less ground in the same turn. The club no longer reaches the ball either: you would have to dip to find it.'
-          : a <= 90 ? 'A little bend already gives some of the circle away. The same turn moves the clubhead a shorter distance.'
-          : v > 60 ? 'Turn faster with a long left arm and both speeds climb, the clubhead most of all, because it is farthest from the center.'
-          : v < 45 ? 'Same wide circle, slower turn. The clubhead still moves much faster than the hands, because it is farther out.'
-          : 'In each slice of time the hands and the clubhead turn through the same angle, but the clubhead is much farther from the center, so it covers much more ground. In a real swing the hinge also lets go near the ball and adds its own speed. The black line on each bar marks where you started.');
+        const [h, p] = a < 60 ? ['A smaller circle', 'The arm has folded, so the clubhead covers less ground in the same turn. The club no longer reaches the ball either: you would have to dip to find it.']
+          : a <= 90 ? ['A little lost', 'A small bend already gives some of the circle away. The same turn moves the clubhead a shorter distance.']
+          : v > 60 ? ['Faster turn, more speed', 'With a long left arm both speeds climb, the clubhead most of all, because it is farthest from the center.']
+          : v < 45 ? ['Same circle, slower turn', 'The clubhead still moves much faster than the hands, because it is farther out.']
+          : ['Same turn, more ground', 'Hands and clubhead turn through the same angle, but the clubhead is much farther from the center, so it covers far more ground. In a real swing the hinge also lets go near the ball and adds its own speed.'];
+        text('sayh', h); text('sayp', p);
       };
+      $('play').addEventListener('click', () => { cancelAnimationFrame(raf); const t0 = performance.now(); u = 0; const step = now => { u = Math.min(1, Math.max(0, (now - t0) / 2200)); draw(); if (u < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); });
       turn.addEventListener('input', draw); arm.addEventListener('input', draw); draw();
     },
 
@@ -115,19 +119,19 @@
         const ball = drv ? 388 : 322, hand = [ball - 8, g.P[1]]; g.P = hand; g.C = [ball - 11, drv ? 530 : 548];
         const s0 = Math.min(1, v / .6); lb.hx = -12 + 34 * s0 + 46 * slide; lb.kl = [334 + 26 * s0 + 34 * slide, 462]; lb.kt = [276 + 26 * s0 + 14 * slide, 472]; lb.heel = .35 * s0 + .5 * slide; lb.pads = [.75 - .55 * s0, .25 + .55 * s0];
         const lp = 322 + low * .42;
-        stage.innerHTML = paint(BOX, 'Stikman at impact. A dashed line shows the hub, and a mark on the ground shows the bottom of the swing.',
-          S.L([300, 130], [300, 545], 'var(--soft)', 2, 'stroke-dasharray="4 9"') + S.man(g, { on: '', lb, pads: lb.pads, bx: 9999 })
+        stage.innerHTML = paint('60 40 480 556', 'Stikman at impact. A dashed line shows the hub, and a mark on the ground shows the bottom of the swing.',
+          S.L([300, 82], [300, 545], 'var(--soft)', 2, 'stroke-dasharray="4 9"') + S.man(g, { on: '', lb, pads: lb.pads, bx: 9999 })
           + (drv ? S.L([ball, 560], [ball, 540], 'var(--soft)', 4) : '') + `<circle cx="${ball}" cy="${drv ? 531 : 551}" r="9" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>`
-          + `<circle cx="${r(g.H[0])}" cy="250" r="8" fill="var(--ink)"/>` + S.T(284, 122, 'where the hub started', { f: 22, c: 'var(--soft)', a: 'end' })
+          + `<circle cx="${r(g.H[0])}" cy="250" r="8" fill="var(--ink)"/>` + S.T(284, 106, 'hub at address', { f: 27, c: 'var(--soft)', a: 'end' })
           + `<path d="M${r(lp)} 574l-11 17h22Z" fill="var(--turf2)"/>`);
         // close-up of the ground
         const k = drv ? .0005 : .0017, gy = 190, by = drv ? gy - 42 : gy + 14, bx = drv ? 470 : 330, L = 330 + low, y = x => by - (x - L) ** 2 * k, cy = drv ? gy - 52 : gy - 25;
         let pts = []; for (let x = -200; x <= 900; x += 10) pts.push(`${x},${r(y(x))}`);
         const half = drv ? 0 : Math.sqrt(14 / k), divot = half ? `<path d="M${r(L - half)} ${gy}Q${r(L)} ${gy + 34} ${r(L + half)} ${gy}Z" fill="#6b4a2b"/>` : '';
-        $('close').innerHTML = paint('60 40 560 230', 'Close up: the path of the clubhead, the ball and the ground', `<rect x="-400" y="${gy}" width="1500" height="100" fill="var(--turf2)"/>${divot}`
+        $('close').innerHTML = paint('60 40 560 240', 'Close up: the path of the clubhead, the ball and the ground', `<rect x="-400" y="${gy}" width="1500" height="100" fill="var(--turf2)"/>${divot}`
           + `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-dasharray="11 8"/>` + (drv ? S.L([bx, gy + 14], [bx, gy - 27], 'var(--soft)', 6) : '')
-          + `<circle cx="${bx}" cy="${cy}" r="25" fill="#fff" stroke="#141414" stroke-width="3"/>` + `<path d="M${r(L)} ${gy + 24}l-12 20h24Z" fill="#ffd43b"/>` + S.T(L, gy + 62, 'bottom of the swing', { f: 21, c: '#fff' })
-          + `<rect x="436" y="46" width="170" height="38" rx="6" fill="var(--panel)"/>` + S.arrow([520, 66], [590, 66], 'var(--soft)', 3) + S.T(508, 73, 'target', { a: 'end', f: 22, c: 'var(--soft)' }));
+          + `<circle cx="${bx}" cy="${cy}" r="25" fill="#fff" stroke="#141414" stroke-width="3"/>` + `<path d="M${r(L)} ${gy + 24}l-12 20h24Z" fill="#ffd43b"/>` + S.T(L, gy + 66, 'bottom of the swing', { f: 25, c: '#fff' })
+          + S.arrow([346, 66], [416, 66], 'var(--soft)', 4) + S.T(336, 74, 'target', { a: 'end', f: 25, c: 'var(--soft)' }));
         const state = v >= .8 ? 2 : low >= (drv ? 60 : 85) ? 1 : 0;
         text('hipo', [v < .2 ? 'no shift' : 'not enough shift', 'shift a few inches, then turn', 'slide'][state]);
         hip.setAttribute('aria-valuetext', $('hipo').textContent);
@@ -154,13 +158,13 @@
         const pts = []; for (let i = 0; i <= 40; i++) pts.push(`${r(X(i / 40))},${r(Y(i / 40))}`);
         const D = d => d * 5 * Math.PI / 180, dir = d => [Math.sin(D(d)), -Math.cos(D(d))], F = dir(f), P = dir(p), cx = 300, cy = 548;
         const cs = [cx - F[0] * 26, cy - F[1] * 26], across = [-F[1], F[0]];
-        let inset = `<rect x="0" y="440" width="600" height="200" fill="var(--turf)"/><path d="M300 640V440" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-dasharray="5 9"/>`;
+        let inset = `<rect x="-900" y="440" width="2400" height="900" fill="var(--turf)"/><path d="M300 640V440" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-dasharray="5 9"/>`;
         inset += hide ? S.T(300, 612, 'What did the club do?', { c: '#fff', f: 28 }) + `<circle cx="300" cy="548" r="21" fill="#fff"/>`
           : S.arrow([cx - P[0] * 86, cy - P[1] * 86], [cx - P[0] * 34, cy - P[1] * 34], '#ffd43b', 7) + S.arrow([cx + P[0] * 32, cy + P[1] * 32], [cx + P[0] * 92, cy + P[1] * 92], '#ffd43b', 7)
           + S.L([cs[0] - across[0] * 50, cs[1] - across[1] * 50], [cs[0] + across[0] * 34, cs[1] + across[1] * 34], '#fff', 15) + S.L(cs, [cx + F[0] * 96, cy + F[1] * 96], '#fff', 3, 'stroke-dasharray="3 9"')
-          + `<circle cx="300" cy="548" r="21" fill="#fff" stroke="#141414" stroke-width="2"/>` + S.T(24, 478, 'white: clubface', { a: 'start', f: 23, c: '#fff' }) + S.T(24, 508, 'yellow: path', { a: 'start', f: 23, c: '#ffd43b' });
-        return paint('0 0 600 640', hide ? 'A ball flight seen from above. The clubface and path are hidden.' : 'Seen from above: the clubface and path at impact, and the flight they make',
-          `<rect width="600" height="440" fill="var(--turf2)"/><path d="M215 440C200 300 235 140 222 0H378C365 140 400 300 385 440Z" fill="#fff" fill-opacity=".12"/>`
+          + `<circle cx="300" cy="548" r="21" fill="#fff" stroke="#141414" stroke-width="2"/>` + S.T(-20, 484, 'white: clubface', { a: 'start', f: 25, c: '#fff' }) + S.T(-20, 516, 'yellow: path', { a: 'start', f: 25, c: '#ffd43b' });
+        return paint('-50 0 700 640', hide ? 'A ball flight seen from above. The clubface and path are hidden.' : 'Seen from above: the clubface and path at impact, and the flight they make',
+          `<rect x="-900" y="-600" width="2400" height="1040" fill="var(--turf2)"/><path d="M215 440C200 300 235 140 222 0H378C365 140 400 300 385 440Z" fill="#fff" fill-opacity=".12"/>`
           + `<path d="M300 440V60" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="5 9"/><path d="M300 54V14l30 10-30 10" fill="#ffd43b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`
           + inset + `<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="${r(X(1))}" cy="50" r="10" fill="#fff" stroke="#141414" stroke-width="2"/>`);
       };

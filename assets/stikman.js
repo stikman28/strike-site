@@ -22,15 +22,26 @@ function geo(p,o={}){
  // the elbow always folds to the same side, so it never jumps
  const a1=Math.acos(Math.max(-1,Math.min(1,(Lu*Lu+d*d-Lf*Lf)/(2*Lu*d)))),bb=Math.atan2(dy,dx);let E=[R[0]+Math.cos(bb-a1)*Lu,R[1]+Math.sin(bb-a1)*Lu];
  // near the top of the backswing the right elbow folds down under the left arm, so the right arm stays visible (blended so animations don't jump)
- const tu=(1-Math.min(1,+p.dn||0))*Math.min(1,Math.max(0,(p.a-80)/30));if(tu>0){const Et=[(R[0]+Pp[0])/2+14,Math.max(R[1],Pp[1])+58];E=[E[0]+(Et[0]-E[0])*tu,E[1]+(Et[1]-E[1])*tu]}
+ const t0=Math.min(1,Math.max(0,(p.a-62)/50)),tu=(1-Math.min(1,Math.max(0,+p.dn||0)))*t0*t0*(3-2*t0);if(tu>0){const Et=[(R[0]+Pp[0])/2+14,Math.max(R[1],Pp[1])+58];E=[E[0]+(Et[0]-E[0])*tu,E[1]+(Et[1]-E[1])*tu]}
  return {H,S,R,P:Pp,C,E,p};
 }
+// where the head faces: eyes on the ball from address through extension, then round to the target at the finish.
+// t = tilt in degrees (+ leans the crown toward the target), d = face shift, k = 0 facing out of the page, 1 facing the target
+const TILT=[[118,10],[90,-6],[40,-10],[0,-16],[-50,-28],[-62,-28],[-100,0]];
+function look(p){
+ const dn=Math.min(1,Math.max(0,+p.dn||0)),r=p.th===undefined?(p.r||0)/.85:-p.th/89;let t=p.a>=118?10:0;
+ for(let i=0;i<TILT.length-1;i++){const [a0,t0]=TILT[i],[a1,t1]=TILT[i+1];if(p.a<=a0&&p.a>=a1){const u=(a0-p.a)/(a0-a1);t=t0+(t1-t0)*u*u*(3-2*u);break}}
+ t=10*Math.min(1,Math.max(0,r))*(1-dn)+t*dn;const u=dn*Math.min(1,Math.max(0,(-62-p.a)/50)),k=u*u*(3-2*u),d=t>0?-.4*t:-t/14;
+ return {t:r1(t),d:d+(8-d)*k,k}}
 function head(g){
- const x=g.H[0]-4,y=g.H[1]-62,ink='var(--ink)';
+ const x=r1(g.H[0]-4),y=r1(g.H[1]-62),ink='var(--ink)';
  if(ST==='C')return `<circle cx="${x}" cy="${y}" r="30" fill="${ink}"/>`;
- let s=`<circle cx="${x}" cy="${y}" r="34" fill="var(--bg)" stroke="${ink}" stroke-width="${ST==='B'?8:7}"/><circle cx="${x-10}" cy="${y-4}" r="3.5" fill="${ink}"/><circle cx="${x+10}" cy="${y-4}" r="3.5" fill="${ink}"/>`;
- if(ST==='B')s+=`<path d="M${x-36} ${y-10} A36 36 0 0 1 ${x+36} ${y-10} Z" fill="${ink}"/><path d="M${x+30} ${y-11} q22 -2 36 6" stroke="${ink}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M${x-9} ${y+12} q9 7 18 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
- return s;
+ const {t,d,k}=look(g.p||{}),m=(a,b)=>r1(a+(b-a)*k),ey=ST==='B'?m(10,-3):m(4,-4),eye=n=>`<circle cx="${r1(n+d)}" cy="${ey}" r="3.5" fill="${ink}"/>`;
+ let s=`<circle r="34" fill="var(--bg)" stroke="${ink}" stroke-width="${ST==='B'?8:7}"/>`+eye(-10)+eye(10);
+ if(ST==='B'){const l=m(-32+d,20),q=m(32+d,58),lo=m(-38+d,16),ro=m(38+d,64); // the brim slides around with the face
+  s+=`<path d="M-35 -14.8 A38 38 0 0 1 35 -14.8 L35 -9 L-35 -9 Z" fill="${ink}"/><path d="M${l} -12 L${q} -12 Q${r1(ro+5)} -4 ${ro} -1 Q${r1((lo+ro)/2)} ${m(6,-3)} ${lo} -1 Q${r1(lo-5)} -4 ${l} -12 Z" fill="${ink}"/>`
+  +`<path d="M${r1(d-8)} ${m(19,12)} q8 7 16 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
+ return `<g transform="translate(${x},${y}) rotate(${t})">${s}</g>`;
 }
 // one Stikman. on = levers in color ('sacr'), pads = [trail, lead] darkness
 function man(g,o={}){
@@ -80,22 +91,26 @@ function lbAuto(p){const lr=(A,B,t)=>{t=Math.min(1,Math.max(0,t));const m=(a,b)=
 function hipTurn(g,lb){if(!lb.hips)return '';const c=[300+lb.hx,402],w=40,dd=lb.hips;
  const a=[c[0]-w*dd,c[1]],b=[c[0]+w*dd,c[1]],m=[c[0],c[1]+16];
  return `<path d="M${r1(a[0])} ${r1(a[1])} Q${r1(m[0])} ${r1(m[1]+12)} ${r1(b[0])} ${r1(b[1])}" fill="none" stroke="var(--soft)" stroke-width="4"/>`+arrow([b[0]-dd*14,b[1]+6],[b[0],b[1]],'var(--soft)',4)}
-// One full swing. swing(t), t 0..1, runs address to finish through the book's own positions,
-// joined by a monotone curve so nothing jumps or stops on the way.
-const ANG={address:90,takeaway:62,top:40,lap:62,impact:90,after:135,finish:150};
-const STOPS=[[0,'address'],[.17,'takeaway'],[.36,'top'],[.42,'top'],[.56,'lap'],[.68,'impact'],[.79,'after'],[1,'finish']];
-const TH={address:0,takeaway:-47,top:-89,lap:-82,impact:18,after:54,finish:108};
+// One full swing. swing(t), t 0..1, runs address to finish through the book's own positions. They are joined by the smoothest
+// motion that passes through them: the least total jerk, starting and ending at rest, so nothing stops, jumps or doubles back.
+const AT={address:0,takeaway:.205,top:.43,lap:.565,impact:.665,after:.745,finish:1};
+function motion(keys,N=160){ // keys = [[time, [numbers]]]; gives back a function of time
+ const n=N+1,w=keys[0][1].length,A=Array.from({length:n},()=>new Float64Array(n)),B=Array.from({length:n},()=>new Float64Array(w)),D=[-1,3,-3,1];
+ for(let i=0;i+3<n;i++)D.forEach((p,r)=>D.forEach((q,c)=>{A[i+r][i+c]+=p*q*1e3}));
+ const pin=(x,v)=>{const i=Math.min(N-1,Math.floor(x*N)),u=[i+1-x*N,x*N-i];for(let r=0;r<2;r++){for(let c=0;c<2;c++)A[i+r][i+c]+=1e5*u[r]*u[c];v.forEach((y,c)=>{B[i+r][c]+=1e5*u[r]*y})}};
+ keys.forEach(([x,v])=>pin(x,v));[1,2].forEach(i=>{pin(i/N,keys[0][1]);pin(1-i/N,keys[keys.length-1][1])});
+ for(let k=0;k<n;k++)for(let r=k+1;r<Math.min(n,k+4);r++){const f=A[r][k]/A[k][k];for(let c=k;c<Math.min(n,k+4);c++)A[r][c]-=f*A[k][c];for(let c=0;c<w;c++)B[r][c]-=f*B[k][c]}
+ for(let k=n-1;k>=0;k--)for(let c=0;c<w;c++){for(let q=k+1;q<Math.min(n,k+4);q++)B[k][c]-=A[k][q]*B[q][c];B[k][c]/=A[k][k]}
+ return t=>{const g=Math.min(1,Math.max(0,t))*N,i=Math.min(N-1,Math.floor(g)),u=g-i,[a,b,c,d]=[-1,0,1,2].map(k=>B[Math.min(N,Math.max(0,i+k))]);
+  return Array.from(b,(y,q)=>y+.5*u*(c[q]-a[q]+u*(2*a[q]-5*y+4*c[q]-d[q]+u*(3*(y-c[q])+d[q]-a[q]))))}}
+const TH={address:0,takeaway:-47,top:-89,lap:-60,impact:18,after:54,finish:108};
 const POSE={address:P.address,takeaway:P.takeaway,top:P.top,lap:P.lap,impact:P.impact,after:AFTER,finish:P.finish};
-const chan=k=>{const p=POSE[k],b=LB[k];return [p.a,p.b,TH[k],p.dn?1:0,b.hx,b.h,b.kl[0],b.kl[1],b.kt[0],b.kt[1],b.heel,b.pads[0],b.pads[1],ANG[k],{after:6,finish:26}[k]||0]};
-const XS=STOPS.map(s=>s[0]),YS=STOPS.map(s=>chan(s[1]));
-const SLOPE=YS[0].map((_,c)=>{const d=[];for(let i=0;i<XS.length-1;i++)d.push((YS[i+1][c]-YS[i][c])/(XS[i+1]-XS[i]));
- return XS.map((_,i)=>i===0||i===XS.length-1||d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]))});
-function swing(t){t=Math.min(1,Math.max(0,t));let i=0;while(i<XS.length-2&&t>XS[i+1])i++;const h=XS[i+1]-XS[i],u=(t-XS[i])/h,u2=u*u,u3=u2*u;
- const v=YS[0].map((_,c)=>(2*u3-3*u2+1)*YS[i][c]+(u3-2*u2+u)*h*SLOPE[c][i]+(3*u2-2*u3)*YS[i+1][c]+(u3-u2)*h*SLOPE[c][i+1]);
- return {p:{a:v[0],b:v[1],r:0,th:v[2],dn:v[3],hub:v[14]},lb:{hx:v[4],h:v[5],kl:[v[6],v[7]],kt:[v[8],v[9]],heel:v[10],pads:[v[11],v[12]],hips:t<.02||t>.9?0:t<.42?-1:1},ang:v[13],toe:Math.min(1,Math.max(-1,(t-.693)/.025))}}
-const AT={address:0,takeaway:.17,top:.39,lap:.56,impact:.68,after:.79,finish:1};
+const chan=k=>{const p=POSE[k],b=LB[k];return [p.a,p.b,TH[k],p.dn?1:0,b.hx,b.h,b.kl[0],b.kl[1],b.kt[0],b.kt[1],b.heel,b.pads[0],b.pads[1],{after:6,finish:26}[k]||0]};
+const track=motion(Object.keys(AT).map(k=>[AT[k],chan(k)]));
+function swing(t){const v=track(t),one=x=>Math.min(1,Math.max(0,x));
+ return {p:{a:v[0],b:v[1],r:0,th:v[2],dn:one(v[3]),hub:v[13]},lb:{hx:v[4],h:v[5],kl:[v[6],v[7]],kt:[v[8],v[9]],heel:one(v[10]),pads:[one(v[11]),one(v[12])],hips:t<.02||t>.92?0:t<.44?-1:1},toe:Math.min(1,Math.max(-1,(t-.682)/.03))}}
 // the body at time t; the club reaches a touch farther around the strike, so it meets the ball
-const at=t=>geo(swing(t).p,{Lc:172+18*Math.exp(-(((t-.668)/.04)**2))});
+const at=t=>geo(swing(t).p,{Lc:172+18*Math.exp(-(((t-AT.impact+.012)/.04)**2))});
 // the moment the clubhead reaches the ball
 const HIT=(()=>{let t=AT.lap;while(at(t).C[0]<geo(P.address).C[0]&&t<1)t+=.001;return t})();
 // Stikman at time t of the swing, as SVG inner markup; once struck, the ball flies off toward the target
@@ -117,7 +132,7 @@ function pendulum(u, size) {
   const lb = { hx: m(A.hx, B.hx, t), h: m(A.h, B.h, t), kl: mv(A.kl, B.kl), kt: mv(A.kt, B.kt), heel: m(A.heel, B.heel, t), pads: mv(A.pads, B.pads), hips: 0 };
   return { p, lb, toe: Math.min(1, Math.max(-1, -1 - u / .15)) };
 }
-const api = { P, LB, AFTER, BALL, geo, man, hinge, hipTurn, lbAuto, swing, AT, HIT, figure, path, pendulum, L, T, dot, arrow, r1, rad, dir, ease,
+const api = { P, LB, AFTER, BALL, geo, man, hinge, hipTurn, lbAuto, motion, swing, AT, HIT, figure, path, pendulum, L, T, dot, arrow, r1, rad, dir, ease,
   get look() { return ST; }, set look(v) { ST = v; } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Stikman = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,7 +1,7 @@
 // The 3D figures in the Swing lab: walk around the swing, and watch the ball fly.
-import * as T from './vendor/three.js';
-import { body, HIT, BALL, AT } from './body3d.js';
-import { flight } from './flight3d.js';
+import * as T from './vendor/three.js?v=160c4b22';
+import { body, HIT, BALL, AT } from './body3d.js?v=160c4b22';
+import { flight } from './flight3d.js?v=160c4b22';
 
 const lab = document.querySelector('[data-lab]'), stage = document.getElementById('stage'), { player, pick, press, text } = window.Lab;
 const $ = id => document.getElementById(id), V = a => new T.Vector3(...a);
@@ -40,7 +40,7 @@ function makeStage(views, first, label) {
   canvas.addEventListener('pointermove', e => { if (!grab) return; const k = 200 / canvas.clientWidth; const d = [(e.clientX - grab[0]) * k, (e.clientY - grab[1]) * k]; if (!d[0] && !d[1]) return; grab = [e.clientX, e.clientY]; swivel(...d); });
   ['pointerup', 'pointercancel'].forEach(n => canvas.addEventListener(n, () => { grab = null; }));
   canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (k) { e.preventDefault(); swivel(...k); } });
-  const fit = () => { const w = stage.clientWidth - 12, h = stage.clientHeight - 12; if (w < 10 || h < 10) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); st.draw(); };
+  const fit = () => { const w = stage.clientWidth, h = stage.clientHeight; if (w < 10 || h < 10) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); st.draw(); };
   new ResizeObserver(fit).observe(stage); fit();
   canvas.addEventListener('webglcontextrestored', st.draw);
   return st;
@@ -86,14 +86,15 @@ function swing() {
   let look = null;
   const st = makeStage({ face: { turn: 0, rise: 8, far: 4.9, at }, line: { turn: -90, rise: 8, far: 4.9, at: [0, .98, .14] }, top: { turn: 0, rise: 88, far: 5.2, at: [.05, .8, .3] }, back: { turn: 180, rise: 10, far: 4.9, at }, eyes: { lock: c => look(c) } }, 'face',
     'Stikman in 3D. Drag sideways or use the arrow keys to walk around.');
-  const { scene } = st, ink = paint('--ink'), bg = plain('#ffffff'), lever = { s: paint('--sh'), a: paint('--arm'), c: paint('--club'), r: paint('--rt') };
-  const grass = mesh(new T.CircleGeometry(1.75, 72), paint('--turf2'), scene); grass.rotation.x = -Math.PI / 2; grass.position.set(.1, -.004, .35);
+  const { scene } = st, ink = paint('--ink'), bg = new T.MeshBasicMaterial({ color: 0xffffff }), lever = { s: paint('--sh'), a: paint('--arm'), c: paint('--club'), r: paint('--rt') };
+  const grass = mesh(new T.CircleGeometry(1.32, 96), paint('--turf2'), scene); grass.rotation.x = -Math.PI / 2; grass.position.set(.06, -.004, .42);
   const white = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .65 });
-  const bar = mesh(new T.PlaneGeometry(1.1, .02), white, scene); bar.rotation.x = -Math.PI / 2; bar.position.set(.95, .002, BALL[2]);
-  const tip = mesh(new T.CircleGeometry(.06, 3), white, scene); tip.rotation.x = -Math.PI / 2; tip.position.set(1.54, .002, BALL[2]);
-  const target = sign('target', .17, '#ffffff'); target.rotation.x = -Math.PI / 2; target.position.set(1.12, .003, BALL[2] + .16); scene.add(target);
+  // a line on the grass toward the target, with a word that always faces you
+  const bar = mesh(new T.PlaneGeometry(.72, .022), white, scene); bar.rotation.x = -Math.PI / 2; bar.position.set(.72, .002, BALL[2]);
+  const tip = mesh(new T.CircleGeometry(.065, 3), white, scene); tip.rotation.x = -Math.PI / 2; tip.position.set(1.12, .002, BALL[2]);
+  const target = sign('target', .15, '#ffffff'); target.position.set(.86, .13, BALL[2]); scene.add(target);
   const far = new T.Group(); scene.add(far); far.position.set(20, 0, BALL[2]); { const p = mesh(new T.CylinderGeometry(.04, .04, 2.2, 8), white, far), f = mesh(new T.PlaneGeometry(1.1, .7), new T.MeshBasicMaterial({ color: '#ffd43b', side: T.DoubleSide }), far); p.position.y = 1.1; f.position.set(0, 1.85, .55); f.rotation.y = Math.PI / 2; }
-  st.before = (c, turn) => { target.rotation.z = st.view === 'eyes' && st.locked ? Math.PI : turn; };
+  st.before = c => { target.quaternion.copy(c.quaternion); target.visible = Math.abs(c.position.x - target.position.x) < 3; };
   const man = new T.Group(); scene.add(man);
   const limb = (r = .021) => rod(man, ink, r), P = {};
   ['spine', 'hips', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR', 'neck'].forEach(n => { P[n] = limb(); });
@@ -115,7 +116,7 @@ function swing() {
   const TILT = 65 * Math.PI / 180, sheet = new T.Group(); scene.add(sheet); // the plane the clubhead follows from waist high to waist high
   { const p = mesh(new T.PlaneGeometry(2.9, 1.25), paint('--go', { transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false }, true), sheet); p.position.set(.05, Math.sin(TILT) * .625, BALL[2] - Math.cos(TILT) * .625); p.rotation.x = TILT - Math.PI / 2; }
   const N = 240, trail = (t0, t1, m, r) => { const pts = []; for (let i = 0; i <= N; i++) pts.push(body(t0 + (t1 - t0) * i / N).head); const x = tube(pts, r, m, scene); return t => { x.visible = on('path') && !(st.view === 'eyes' && st.locked) && t > t0; x.upto((t - t0) / (t1 - t0) * N); }; };
-  const back = trail(0, .39, paint('--soft', {}, true), .006), thru = trail(.39, 1, lever.c, .009);
+  const back = trail(0, AT.top, paint('--soft', {}, true), .006), thru = trail(AT.top, 1, lever.c, .009);
 
   const keys = [...lab.querySelectorAll('.keys input')], on = v => keys.find(k => k.value === v).checked; let now = 0;
   const dye = () => { const c = on('levers'); P.shoulders.dye(c ? lever.s : ink); P.arm.dye(c ? lever.a : ink); P.arm2.dye(c ? lever.a : ink); P.upper.dye(c ? lever.r : ink); P.fore.dye(c ? lever.r : ink); P.shaft.dye(c ? lever.c : ink); P.club.dye(c ? lever.c : ink); };
@@ -123,10 +124,7 @@ function swing() {
     now = t; const b = body(t), eyes = st.view === 'eyes' && st.locked;
     P.spine.set(b.pelvis, b.hub); P.hips.set(b.LH, b.RH); P.thighL.set(b.LH, b.LK); P.shinL.set(b.LK, b.LA); P.footL.set(b.LA, b.LT); P.thighR.set(b.RH, b.RK); P.shinR.set(b.RK, b.RA); P.footR.set(b.RA, b.RT);
     P.neck.set(b.hub, b.skull); P.shoulders.set(b.S, b.R); P.arm.set(b.S, b.leftElbow || b.hands); P.arm2.set(b.leftElbow || b.hands, b.hands); P.upper.set(b.R, b.elbow); P.fore.set(b.elbow, b.grip); P.shaft.set(b.hands, b.head);
-    // the toe of the club: square to the shaft, carried around by the swing, facing the target at the ball
-    const sh = V(b.head).sub(V(b.hands)).normalize(), way = V(body(Math.min(1, t + .004)).head).sub(V(body(Math.max(0, t - .004)).head)).normalize(); if (t < .39) way.negate(); if (t < .01 || way.lengthSq() < .5) way.set(1, 0, 0);
-    const toe = way.clone().cross(sh).normalize(); if (t >= .36 && t <= .44) toe.copy(st.toe || toe); else st.toe = toe.clone(); 
-    P.club.set(b.head, V(b.head).addScaledVector(toe, .075).toArray());
+    P.club.set(b.head, V(b.head).addScaledVector(V(b.toe), .075).toArray());
     hub.position.set(...b.hub); jS.position.set(...b.S); jH.position.set(...b.hands);
     head.position.set(...b.skull); const aim = V([.05, 1.3, 1.7]).lerp(V([4, 1.5, .4]), b.p.look); head.up.copy(UP); head.lookAt(aim); // the eyes look down, so the face stays in view
     grass.scale.setScalar(eyes ? 14 : 1); far.visible = eyes;
@@ -138,18 +136,18 @@ function swing() {
   };
   look = c => { const b = body(now), aim = V(BALL).lerp(V([6, 1.2, .8]), b.p.look), dir = aim.clone().sub(V(b.skull)).normalize(); c.position.copy(V(b.skull)).addScaledVector(dir, .06); c.up.set(0, 0, 1).lerp(UP, b.p.look); if (c.up.lengthSq() < .01) c.up.set(0, 1, 0); c.lookAt(aim); };
   const lens = () => { st.camera.fov = st.view === 'eyes' && st.locked ? 74 : 32; st.camera.updateProjectionMatrix(); };
-  const box = $('views'); const tell = v => { text('viewh', notes[v][0]); text('viewp', notes[v][1]); };
+  const box = $('views'); const tell = v => { text('viewh', notes[v][0] + '.'); text('viewp', notes[v][1]); };
   st.onview = v => { press(box, v); tell(v); requestAnimationFrame(() => { lens(); show(now); }); };
-  st.onturn = () => { lens(); press(box, ''); text('viewh', 'Your own angle'); text('viewp', 'Keep dragging to walk around. Pick a view to come back.'); };
+  st.onturn = () => { lens(); press(box, ''); text('viewh', 'Your own angle.'); text('viewp', 'Keep dragging to walk around. Pick a view to come back.'); };
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) st.go(b.dataset.v); });
   keys.forEach(k => k.addEventListener('change', () => { dye(); show(now); })); dye(); press(box, 'face'); tell('face');
   player([
     [AT.address, 'Address', 'Address: balanced', 'Weight on the balls of both feet, back straight, arms hanging. The angle you set here is your reference.'],
     [AT.takeaway, 'Takeaway', 'Takeaway: all together', 'Hips, shoulders, arms and club start as one. The left shoulder begins to work down.'],
     [AT.top, 'Top', 'Top: wound and folded', 'The shoulders have turned on their tilted circle, square to the spine. The right arm has folded and supports the left.'],
-    [AT.lap, 'Coming down', 'Coming down: hips first', 'The hips have shifted a few inches and are already turning. The wrist hinge still holds.'],
+    [AT.lap, 'Down', 'Coming down: hips first', 'The hips have shifted a few inches and are already turning. The wrist hinge still holds.'],
     [HIT, 'Impact', 'Impact: behind the ball', 'Hips open, left leg firm, head and chest still behind the ball. The left arm and club are very nearly one line.'],
-    [AT.after, 'After', 'After: extend', 'The right shoulder has taken the place of the left. Both arms reach down the line.'],
+    [AT.after, 'Through', 'Through: extend', 'The right shoulder has taken the place of the left. Both arms reach down the line.'],
     [AT.finish, 'Finish', 'Finish: in balance', 'You come to rest on your left foot, facing the target.'],
   ], show, [[.6, HIT - .015, 'Release: the hinge lets go', 'The club is on the way to the ball, and the wrist hinge opens for the last burst of speed.']]);
   recolor(st, [target]);

@@ -14,32 +14,27 @@ const spin = (v, axis, deg) => { // turn v about a unit axis
 
 export const ARM = .62, CLUB = .9, BALL = [.03, .0214, 0];
 const SHOULDER = .19, HIP = .13, UPPER = .35, FORE = .335, THIGH = .46, SHIN = .45;
-export const AT = { address: 0, takeaway: .17, top: .39, lap: .56, impact: .68, after: .79, finish: 1 };
+export const AT = globalThis.Stikman.AT;
 
 // what each number means: th shoulder turn and hip hip turn (degrees, minus = away from the target); p pelvis; h hub, the top of the chest;
-// a left arm and c club, as angles in their own tilted planes (0 = down at the ball); at, ct the tilt of those planes; la left arm reach;
+// a left arm and c club, as angles in their own tilted planes (0 = down at the ball); at, ct the tilt of those planes; fold bend of the left arm in degrees;
 // heel trail heel lift; look 0 = eyes on the ball, 1 = on the target; l, r pressure under each foot
-const NAMES = ['th', 'hip', 'px', 'py', 'pz', 'hx', 'hy', 'hz', 'a', 'at', 'c', 'ct', 'la', 'heel', 'look', 'l', 'r'];
+const NAMES = ['th', 'hip', 'px', 'py', 'pz', 'hx', 'hy', 'hz', 'a', 'at', 'c', 'ct', 'fold', 'heel', 'look', 'l', 'r'];
 const KEYS = [
-  [0,    [0,    0,  0,    .93, -.10, -.02, 1.354, .165,  13, 83,    2, 57, 1,   0,   0,  .35, .35]],
-  [.17,  [-46, -18, -.005, .93, -.10, -.01, 1.354, .165,  56, 68,  112, 58, 1,   0,   0,  .25, .6]],
-  [.36,  [-90, -45, -.01, .93, -.09, -.015, 1.354, .165, 116, 48,  222, 58, 1,   0,   0,  .15, .8]],
-  [.42,  [-88, -40, 0,    .93, -.09, -.015, 1.354, .165, 116, 48,  222, 57, 1,   0,   0,  .2, .72]],
-  [.56,  [-46,  6,  .06,  .92, -.10, -.02, 1.345, .165,  74, 52,  170, 55, 1,   .05, 0,  .7, .3]],
-  [.63,  [-8,   28, .08, .935, -.09, -.025, 1.335, .165, 36, 68,  104, 56, 1,   .2,  0,  .78, .24]],
-  [.68,  [20,   42,   .09, .95, -.08, -.02, 1.325, .165,   5, 76,    4, 57, 1,   .35, 0,  .8, .2]],
-  [.79,  [72,   74, .13,  .965, -.05, -.01, 1.36,  .13,  -50, 66,  -84, 57, 1,   .8,  .25, .9, .08]],
-  [1,    [118,  98, .16,  .97, .0,   .11, 1.47,  .02, -128, 50, -240, 52, .74, 1,   1,  .95, .04]],
+  [AT.address,  [0,    0,  0,    .93, -.10, -.02, 1.354, .165,  13, 83,    2, 55, 0,   0,   0,  .35, .35]],
+  [AT.takeaway, [-46, -20, -.005, .93, -.10, -.018, 1.354, .165,  60, 68,  112, 56, 0,   0,   0,  .22, .62]],
+  [AT.top,      [-90, -44, 0,    .93, -.09, -.016, 1.354, .165, 116, 48,  222, 58, 0,   0,   0,  .17, .8]],
+  [AT.lap,      [-46,  4,  .055, .928, -.09, -.022, 1.338, .165,  76, 53,  173, 57.5, 0,   .06, 0,  .62, .36]],
+  [AT.impact,   [14,   42, .09,  .945, -.08, -.02, 1.315, .165,   4, 70,    4, 60, 0,   .35, 0,  .84, .16]],
+  [AT.after,    [70,   70, .125, .96, -.05, -.02, 1.33, .14,  -50, 66,  -84, 60, 0,   .72,  .15, .92, .08]],
+  [AT.finish,   [118,  98, .16,  .97, .0,   .11, 1.47,  .02, -128, 50, -240, 54, 42, 1,   1,  .95, .04]],
 ];
 
-const X = KEYS.map(k => k[0]), Y = KEYS.map(k => k[1]);
-let SLOPE;
-const slopes = () => { SLOPE = NAMES.map((_, c) => { const d = X.slice(1).map((x, i) => (Y[i + 1][c] - Y[i][c]) / (x - X[i]));
-  return X.map((_, i) => !i || i === X.length - 1 || d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i])); }); };
+// joined into one smooth movement by the same code the drawn figures use
+const X = KEYS.map(k => k[0]), Y = KEYS.map(k => k[1]); let track;
 const pose = t => {
-  t = Math.min(1, Math.max(0, t)); let i = 0; while (i < X.length - 2 && t > X[i + 1]) i++;
-  const h = X[i + 1] - X[i], u = (t - X[i]) / h, u2 = u * u, u3 = u2 * u, o = {};
-  NAMES.forEach((n, c) => { o[n] = (2 * u3 - 3 * u2 + 1) * Y[i][c] + (u3 - 2 * u2 + u) * h * SLOPE[c][i] + (3 * u2 - 2 * u3) * Y[i + 1][c] + (u3 - u2) * h * SLOPE[c][i + 1]; });
+  const o = {}, v = track(t); NAMES.forEach((n, c) => { o[n] = v[c]; });
+  ['heel', 'look', 'l', 'r'].forEach(n => { o[n] = Math.min(1, Math.max(0, o[n])); }); o.fold = Math.max(0, o.fold);
   return o;
 };
 const inPlane = (deg, tilt) => [-Math.sin(rad(deg)), -Math.cos(rad(deg)) * Math.sin(rad(tilt)), Math.cos(rad(deg)) * Math.cos(rad(tilt))];
@@ -55,19 +50,21 @@ const solve = p => {
   // the shoulder line is square to the spine, so it turns on a tilted circle, never a flat one
   const across = spin(unit(add([1, 0, 0], spine, -spine[0])), spine, p.th);
   const S = add(hub, across, SHOULDER); let R = add(hub, across, -SHOULDER);
-  const hands = add(S, inPlane(p.a, p.at), ARM * p.la), head = add(hands, inPlane(p.c, p.ct), CLUB);
+  const hands = add(S, inPlane(p.a, p.at), ARM * Math.cos(rad(p.fold))), head = add(hands, inPlane(p.c, p.ct), CLUB);
   const grip = add(hands, unit(sub(head, hands)), .05);
-  const over = len(sub(grip, R)) - (UPPER + FORE - .005); // the right shoulder blade gives a little when both arms are long
-  if (over > 0) R = add(R, unit(sub(grip, R)), over);
+  // the right shoulder blade gives a little when both arms are long: gently at first, and never past a nearly straight arm
+  const reach = len(sub(grip, R)), most = UPPER + FORE - .004, ease = .02, soft = reach - (most - ease);
+  if (soft > 0) R = add(R, unit(sub(grip, R)), soft - ease * (1 - Math.exp(-soft / ease)));
   const turn = [Math.cos(rad(p.hip)), 0, -Math.sin(rad(p.hip))], front = [Math.sin(rad(p.hip)), 0, Math.cos(rad(p.hip))];
   const LH = add(pelvis, turn, HIP), RH = add(pelvis, turn, -HIP);
   const LA = [.24, .08, -.02], LT = [.24 + .19 * Math.sin(rad(38)), .03, -.02 + .19 * Math.cos(rad(38))];
   const RT = [-.23, .03, .17], RA = [-.24 + .1 * p.heel, .08 + .19 * p.heel, -.02 + .13 * p.heel];
   return {
     p, pelvis, hub, spine, across, S, R, hands, head, grip, LH, RH, LA, LT, RA, RT,
-    leftElbow: p.la > .995 ? null : bend(S, hands, ARM / 2, ARM / 2, [0, -1, -.2]),
-    elbow: bend(R, grip, UPPER, FORE, add([-.15, -1, -.1], front, p.a > 60 ? 0 : -.1)),
+    leftElbow: bend(S, hands, ARM / 2, ARM / 2, [0, -1, -.2]),
+    elbow: bend(R, grip, UPPER, FORE, [.12, -1, -.15]),
     LK: bend(LH, LA, THIGH, SHIN, add([.45, 0, 1], turn, .2)), RK: bend(RH, RA, THIGH, SHIN, add(front, [0, 0, .5])),
+    toe: [0, Math.cos(rad(p.ct)), Math.sin(rad(p.ct))], // the toe of the club stands square to the plane it swings in
     skull: add(hub, unit(add(spine, [0, .25, .12])), .25),
     pads: [p.r, p.l],
   };
@@ -87,8 +84,8 @@ const tune = (i, names, goal) => { // a few Newton steps
 const FACE = .035; // from the middle of the clubhead to the ball's middle
 tune(0, ['ct', 'c'], j => [j.head[1] - .03, j.head[0] - (BALL[0] - FACE)]);
 BALL[2] = solve(read(0)).head[2];
-const HITKEY = X.indexOf(.68);
+const HITKEY = X.indexOf(AT.impact);
 tune(HITKEY, ['ct', 'c', 'at'], j => [j.head[1] - .024, j.head[0] - (BALL[0] - FACE), j.head[2] - BALL[2]]);
-slopes();
+track = globalThis.Stikman.motion(KEYS);
 export const HIT = X[HITKEY];
 export const body = t => solve(pose(t));
