@@ -1,7 +1,7 @@
 // The 3D figures in the Swing lab: walk around the swing, and watch the ball fly.
-import * as T from './vendor/three.js?v=160c4b22';
-import { body, HIT, BALL, AT } from './body3d.js?v=160c4b22';
-import { flight } from './flight3d.js?v=160c4b22';
+import * as T from './vendor/three.js?v=23f7f8b8';
+import { body, HIT, BALL, AT, TILT as LEAN } from './body3d.js?v=23f7f8b8';
+import { flight } from './flight3d.js?v=23f7f8b8';
 
 const lab = document.querySelector('[data-lab]'), stage = document.getElementById('stage'), { player, pick, press, text } = window.Lab;
 const $ = id => document.getElementById(id), V = a => new T.Vector3(...a);
@@ -76,15 +76,16 @@ function tube(pts, r, m, parent) {
 }
 
 function swing() {
-  const at = [.08, .98, .3], notes = {
+  const at = [.08, 1.06, .3], notes = {
     face: ['Face on', 'The view in most of the book\u2019s figures. Watch the head: steady, not still, while everything turns around it.'],
-    line: ['Down the line', 'You are looking toward the target. Turn on the shoulder circle and see that it is tilted. In the backswing the left shoulder works down, not around.'],
-    top: ['From above', 'Compare the hips with the shoulders. Going back the shoulders turn farther. Coming down, the hips lead.'],
+    line: ['Down the line', 'You are looking toward the target. From waist high to waist high the club stays on one plane. Turn on the swing plane to see it.'],
+    top: ['From above', 'Going back, the shoulders turn farther than the hips. Coming down, the hips lead. After the strike both arms reach out toward the target.'],
     back: ['From behind', 'The view nobody gives you on the range. Watch the right heel come up as the hips turn through.'],
+    // no button for this one now (bruce, Dec 30): it did not teach well. To bring it back, add data-v="eyes" in 3d-swing.html
     eyes: ['Your own eyes', 'This is roughly what you see when you swing. Your eyes stay on the ball until it has gone.'],
   };
   let look = null;
-  const st = makeStage({ face: { turn: 0, rise: 8, far: 4.9, at }, line: { turn: -90, rise: 8, far: 4.9, at: [0, .98, .14] }, top: { turn: 0, rise: 88, far: 5.2, at: [.05, .8, .3] }, back: { turn: 180, rise: 10, far: 4.9, at }, eyes: { lock: c => look(c) } }, 'face',
+  const st = makeStage({ face: { turn: 0, rise: 8, far: 5.2, at }, line: { turn: -90, rise: 3, far: 5.2, at: [0, 1.06, .1] }, top: { turn: 0, rise: 88, far: 5.8, at: [.1, .8, .1] }, back: { turn: 180, rise: 10, far: 5.2, at }, eyes: { lock: c => look(c) } }, 'face',
     'Stikman in 3D. Drag sideways or use the arrow keys to walk around.');
   const { scene } = st, ink = paint('--ink'), bg = new T.MeshBasicMaterial({ color: 0xffffff }), lever = { s: paint('--sh'), a: paint('--arm'), c: paint('--club'), r: paint('--rt') };
   const grass = mesh(new T.CircleGeometry(1.32, 96), paint('--turf2'), scene); grass.rotation.x = -Math.PI / 2; grass.position.set(.06, -.004, .42);
@@ -92,7 +93,7 @@ function swing() {
   // a line on the grass toward the target, with a word that always faces you
   const bar = mesh(new T.PlaneGeometry(.72, .022), white, scene); bar.rotation.x = -Math.PI / 2; bar.position.set(.72, .002, BALL[2]);
   const tip = mesh(new T.CircleGeometry(.065, 3), white, scene); tip.rotation.x = -Math.PI / 2; tip.position.set(1.12, .002, BALL[2]);
-  const target = sign('target', .15, '#ffffff'); target.position.set(.86, .13, BALL[2]); scene.add(target);
+  const target = sign('target', .15, '#ffffff'); target.position.set(.86, .13, BALL[2] + .12); scene.add(target);
   const far = new T.Group(); scene.add(far); far.position.set(20, 0, BALL[2]); { const p = mesh(new T.CylinderGeometry(.04, .04, 2.2, 8), white, far), f = mesh(new T.PlaneGeometry(1.1, .7), new T.MeshBasicMaterial({ color: '#ffd43b', side: T.DoubleSide }), far); p.position.y = 1.1; f.position.set(0, 1.85, .55); f.rotation.y = Math.PI / 2; }
   st.before = c => { target.quaternion.copy(c.quaternion); target.visible = Math.abs(c.position.x - target.position.x) < 3; };
   const man = new T.Group(); scene.add(man);
@@ -113,7 +114,7 @@ function swing() {
   const pads = [[-.235, .085, 4], [.3, .06, 38]].map(([x, z, out]) => { const m = new T.MeshBasicMaterial({ color: 0x0b1f12, transparent: true, depthWrite: false }), p = mesh(new T.CircleGeometry(1, 32), m, scene); p.scale.set(.1, .19, 1); p.rotation.set(-Math.PI / 2, 0, out * Math.PI / 180); p.position.set(x, .001, z); return m; });
   // helpers a flat page cannot show
   const ring = new T.Group(); scene.add(ring); mesh(new T.TorusGeometry(.215, .007, 8, 64), lever.s, ring); mesh(new T.CircleGeometry(.215, 48), paint('--sh', { transparent: true, opacity: .22, side: T.DoubleSide, depthWrite: false }, true), ring);
-  const TILT = 65 * Math.PI / 180, sheet = new T.Group(); scene.add(sheet); // the plane the clubhead follows from waist high to waist high
+  const TILT = LEAN * Math.PI / 180, sheet = new T.Group(); scene.add(sheet); // the plane the clubhead follows from waist high to waist high
   { const p = mesh(new T.PlaneGeometry(2.9, 1.25), paint('--go', { transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false }, true), sheet); p.position.set(.05, Math.sin(TILT) * .625, BALL[2] - Math.cos(TILT) * .625); p.rotation.x = TILT - Math.PI / 2; }
   const N = 240, trail = (t0, t1, m, r) => { const pts = []; for (let i = 0; i <= N; i++) pts.push(body(t0 + (t1 - t0) * i / N).head); const x = tube(pts, r, m, scene); return t => { x.visible = on('path') && !(st.view === 'eyes' && st.locked) && t > t0; x.upto((t - t0) / (t1 - t0) * N); }; };
   const back = trail(0, AT.top, paint('--soft', {}, true), .006), thru = trail(AT.top, 1, lever.c, .009);
@@ -149,7 +150,8 @@ function swing() {
     [HIT, 'Impact', 'Impact: behind the ball', 'Hips open, left leg firm, head and chest still behind the ball. The left arm and club are very nearly one line.'],
     [AT.after, 'Through', 'Through: extend', 'The right shoulder has taken the place of the left. Both arms reach down the line.'],
     [AT.finish, 'Finish', 'Finish: in balance', 'You come to rest on your left foot, facing the target.'],
-  ], show, [[.6, HIT - .015, 'Release: the hinge lets go', 'The club is on the way to the ball, and the wrist hinge opens for the last burst of speed.']]);
+  ], show, [[.6, HIT - .015, 'Release: the hinge lets go', 'The club is on the way to the ball, and the wrist hinge opens for the last burst of speed.'],
+    [.775, .85, 'Extension: both arms long', 'The arms swing on down the line, long together, as the club travels around its arc. They fold only after this.']]);
   recolor(st, [target]);
 }
 
