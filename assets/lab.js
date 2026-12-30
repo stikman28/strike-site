@@ -63,19 +63,28 @@
       const foot = (x, y, lead, dark, inside) => `<g transform="translate(${x} ${y}) scale(1 -1) rotate(${lead ? 24 : 4})"><path id="f${lead}" d="M0-62C20-62 26-42 25-22C24-4 17 6 18 26C19 48 12 60 0 60S-19 48-18 26C-17 6-24-4-25-22C-26-42-20-62 0-62Z" fill="var(--ink)" fill-opacity="${dark.toFixed(2)}" stroke="var(--ink)" stroke-width="4"/>${inside > .02 ? `<path d="M22-38Q29-14 17 8" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round" opacity="${inside.toFixed(2)}"/>` : ''}</g>`;
       player([
         [A.address, 'Address', 'Address: balanced', 'The same under each foot, toward the front, with soft knees. Start out of balance and you have nothing to push from.'],
-        [A.top, 'Top', 'The top: inside of the right foot', 'The turn has carried the pressure across to the inner edge, where you can use it. If it rolls to the outer edge, you have swayed.'],
-        [.5, 'Down', 'The start down: the push', 'The right foot pushes first, while the arms are still up. The hips go a few inches and begin to turn. This is the power that the four levers pass on to the club.'],
-        [S.HIT, 'Impact', 'Impact: braced on the left', 'The left foot has most of the pressure and the left leg is firm. The upper body has stayed back, and the turn is lifting the right heel.'],
-        [A.finish, 'Finish', 'Finish: balanced on the left', 'You stand on the left foot with only the right toe touching. If that feels easy, your push was on time.'],
+        [A.top, 'Top', 'The top: ready to push', 'The turn has carried the pressure to the inside of the right foot, where you can use it. If it rolls to the outer edge, you have swayed.'],
+        [.485, 'Push 1', 'Push 1: down through the right foot', 'This starts the downswing. Push down into the ground with the right foot while the arms are still up. The hips go a few inches toward the target and begin to turn, and that sets your left foot.'],
+        [.605, 'Push 2', 'Push 2: down through the left foot', 'Now push down into the ground on your left. The leg firms up into a post, and the hips finish their turn around it. The turn releases the four levers.'],
+        [S.HIT, 'Impact', 'Impact: braced on the left', 'You are still pushing down on the left. The leg is firm, the hips are open, the upper body has stayed back, and the turn is lifting the right heel.'],
+        [A.finish, 'Finish', 'Finish: balanced on the left', 'The hips have turned all the way, and you stand on the left foot with only the right toe touching. If that feels easy, both pushes were on time.'],
       ], t => {
-        const s = S.swing(t), p = s.lb.pads;
-        stage.innerHTML = paint(BOX, 'Stikman swinging, with darker pads under the foot that carries more pressure', S.figure(t, { turn: true }));
-        const inside = Math.max(0, 1 - Math.abs(t - A.top) / .16);
-        $('feet').innerHTML = paint('0 0 420 184', 'Your feet from above. The darker foot carries more pressure. The ball is below the toes.', foot(130, 78, 0, p[0], inside) + foot(280, 78, 1, p[1], 0)
-          + S.T(130, 172, 'right foot', { f: 22 }) + S.T(286, 172, 'left foot', { f: 22 }) + S.arrow([352, 40], [404, 40], 'var(--soft)', 3) + S.T(378, 70, 'target', { f: 21, c: 'var(--soft)' }));
+        // how hard each foot is pushing down, 0 to 1: the right one starts the downswing, the left one finishes the hip turn
+        const up = (a, b) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+        const one = up(.43, .475) * (1 - up(.51, .565)), two = up(.54, .6) * (1 - up(.7, .8));
+        const s = S.swing(t), g = S.geo(s.p, { Lc: S.reach(t) }), f = (t - S.HIT) / .045, lb = s.lb, p = [lb.pads[0] + (.92 - lb.pads[0]) * one, lb.pads[1] * (1 - .5 * one) + (.97 - lb.pads[1] * (1 - .5 * one)) * two];
+        // the ground in cross section, with the push going down into it
+        const push = (x, k, w) => k < .03 ? '' : `<g opacity="${Math.min(1, k * 1.6).toFixed(2)}">` + S.arrow([x, 582], [x, 590 + 60 * k], '#ffd43b', 13) + `</g><text x="${x + (w ? 26 : -26)}" y="632" text-anchor="${w ? 'start' : 'end'}" font-size="29" font-weight="700" fill="#fff" opacity="${k.toFixed(2)}">push down</text>`;
+        const hips = k => { const c = [300 + lb.hx, 398], w = 40 + 26 * k; return S.arrow([c[0] + w - 12, c[1] + 9], [c[0] + w, c[1] - 1], 'var(--foot)', 7) + `<path d="M${r(c[0] - w)} ${c[1] - 1} Q${r(c[0])} ${c[1] + 30} ${r(c[0] + w)} ${c[1] - 1}" fill="none" stroke="var(--foot)" stroke-width="7" stroke-linecap="round"/>`; }, turning = Math.max(one * .4, two);
+        stage.innerHTML = paint('40 -20 540 690', 'Stikman swinging. Arrows show each foot pushing down into the ground.', `<rect x="-600" y="566" width="1800" height="400" fill="var(--turf2)"/>` + S.man(g, { on: '', lb, pads: p, bx: f > 0 ? 9999 : S.BALL(), toe: s.toe })
+          + (turning > .03 ? `<g opacity="${Math.min(1, turning * 2).toFixed(2)}">${hips(turning)}</g>` : t < A.top ? S.hipTurn(g, lb) : '') + push(236, one, 0) + push(366, two, 1)
+          + (f > 0 && f < 1.5 ? `<circle cx="${r(S.BALL() + 300 * f)}" cy="${r(551 - 190 * f)}" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>` : ''));
+        const inside = Math.max(0, 1 - Math.abs(t - A.top) / .16), ring = (x, k) => k < .03 ? '' : `<ellipse cx="${x}" cy="78" rx="${r(44 + 8 * k)}" ry="${r(68 + 6 * k)}" fill="none" stroke="var(--foot)" stroke-width="6" opacity="${k.toFixed(2)}"/>`;
+        const name = (x, side, k, n) => S.T(x, 176, k > .4 ? `${side}: push ${n}` : `${side} foot`, { f: 22, c: k > .4 ? 'var(--ink)' : 'var(--soft)' });
+        $('feet').innerHTML = paint('0 0 420 190', 'Your feet from above. The darker foot carries more pressure, and a ring marks the foot that is pushing down. The ball is below the toes.', ring(130, one) + ring(280, two) + foot(130, 78, 0, p[0], inside) + foot(280, 78, 1, p[1], 0)
+          + name(130, 'right', one, 1) + name(284, 'left', two, 2) + S.arrow([356, 40], [404, 40], 'var(--soft)', 3) + S.T(380, 70, 'target', { f: 21, c: 'var(--soft)' }));
       }, [
-        [.565, S.HIT - .012, 'Into the ball: pressure to the left', 'The pressure has crossed to your left foot, and the left leg is firming up while your head and chest stay back.'],
-        [S.HIT + .012, .84, 'Through: the heel keeps rising', 'The turn carries the right heel up while you stay tall over a firm left leg.'],
+        [S.HIT + .012, .84, 'Through: the turn finishes', 'The push on the left has carried the hips all the way around. The right heel comes up because of the turn, while you stay tall over a firm left leg.'],
       ]);
     },
 
@@ -102,17 +111,18 @@
       const hitI = Math.round(S.HIT * NT), full = speeds('all'), top = Math.max(...full.C);
 
       // the order of things: when each part is set going back, and when it lets go coming down
-      const ROWS = [['g', 'The ground', 'var(--turf2)', .08, .43, .43, .60], ['h', 'Hips', 'var(--ink)', .02, .43, .45, .64], ['s', 'Shoulder line', 'var(--sh)', 0, .43, .49, .68], ['a', 'Left arm', 'var(--arm)', .05, .43, .53, .70], ['r', 'Right arm', 'var(--rt)', .14, .43, .56, .72], ['c', 'Club', 'var(--club)', .1, .43, .59, .665]];
+      const ROWS = [['g', 'The ground', 'var(--turf2)', .08, .43, .43, .54, .56, .70], ['h', 'Hips', 'var(--ink)', .02, .43, .45, .64], ['s', 'Shoulder line', 'var(--sh)', 0, .43, .49, .68], ['a', 'Left arm', 'var(--arm)', .05, .43, .53, .70], ['r', 'Right arm', 'var(--rt)', .14, .43, .56, .72], ['c', 'Club', 'var(--club)', .1, .43, .59, .665]];
       const X = t => 176 + 412 * (t < .43 ? t / .43 * .3 : t < .76 ? .3 + (t - .43) / .33 * .53 : .83 + (t - .76) / .24 * .17), // the way down gets the room
          chart = t => {
         const off = HOW[how].off || [], v = speeds(how), base = 408, Y = q => base - 128 * q / top;
         let s = S.T(X(.23), 30, 'set', { f: 22, c: 'var(--soft)' }) + S.T(X(.57), 30, 'release', { f: 22, c: 'var(--soft)' });
-        ROWS.forEach(([id, name, c, a, b, d, e], i) => {
-          const y = 44 + i * 34, gone = off.includes(id), shift = id === 'c' && gone, d1 = shift ? .5 : d, e1 = shift ? .61 : e, live = t >= d1 && t <= e1 && !(gone && !shift), was = t > d1;
+        ROWS.forEach(([id, name, c, a, b, d, e, d2, e2], i) => {
+          const y = 44 + i * 34, gone = off.includes(id), shift = id === 'c' && gone, d1 = shift ? .5 : d, e1 = shift ? .61 : e, live = (t >= d1 && t <= e1 || t >= d2 && t <= e2) && !(gone && !shift), was = t > d1;
           s += S.T(164, y + 19, name, { a: 'end', f: 22, c: live ? 'var(--ink)' : 'var(--soft)' })
             + `<rect x="${r(X(a))}" y="${y + 3}" width="${r(X(b) - X(a))}" height="18" rx="4" fill="${c}" fill-opacity="${t >= a && t <= b ? .5 : .2}"/>`
             + (gone && !shift ? `<rect x="${r(X(d1))}" y="${y + 3}" width="${r(X(e1) - X(d1))}" height="18" rx="4" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 5"/>`
-              : `<rect x="${r(X(d1))}" y="${y}" width="${r(X(e1) - X(d1))}" height="24" rx="4" fill="${c}" fill-opacity="${live ? 1 : was ? .75 : .45}"/>`);
+              : `<rect x="${r(X(d1))}" y="${y}" width="${r(X(e1) - X(d1))}" height="24" rx="4" fill="${c}" fill-opacity="${t >= d1 && t <= e1 ? 1 : was ? .75 : .45}"/>`);
+          if (d2) s += gone ? `<rect x="${r(X(d2))}" y="${y + 3}" width="${r(X(e2) - X(d2))}" height="18" rx="4" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 5"/>` : `<rect x="${r(X(d2))}" y="${y}" width="${r(X(e2) - X(d2))}" height="24" rx="4" fill="${c}" fill-opacity="${t >= d2 && t <= e2 ? 1 : t > d2 ? .75 : .45}"/>` + S.T((X(d) + X(e)) / 2, y + 19, 'right', { f: 19, c: '#fff' }) + S.T((X(d2) + X(e2)) / 2, y + 19, 'left', { f: 19, c: '#fff' });
         });
         const line = (q, c, w, x = '') => `<polyline points="${q.map((n, i) => `${r(X(i / NT))},${r(Y(n))}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
         const now = Math.round(t * NT);
@@ -135,7 +145,7 @@
       const show = player([
         [A.address, 'Address', 'Address: nothing is set yet', 'Speed has two sources. The ground powers the turn of your body, and four levers pass that turn on to the clubhead.'],
         [A.top, 'Top', 'Top: turned and set', 'The body has turned over the right foot and all four levers are set: shoulder line, left arm, right arm and the wrist hinge that holds the club.'],
-        [A.lap, 'Down', 'Down: the ground turns the body', 'The right foot pushes, the hips shift and turn, and the shoulders follow. The master lever starts to open. The hinge waits.'],
+        [A.lap, 'Down', 'Down: the ground turns the body', 'The right foot pushes down to start, then the left foot pushes down to finish the hip turn. The shoulders follow, the master lever starts to open, and the hinge waits.'],
         [S.HIT, 'Impact', 'Impact: the last lever lets go', 'The right arm straightens and the wrist hinge opens. Each part has added to the one before, and it all arrives together at the ball. Look how far apart the red dots are.'],
         [A.finish, 'Finish', 'Finish: all of it spent', 'Every lever has been used and the body has turned all the way through. You end in balance on the left foot.'],
       ], draw);
