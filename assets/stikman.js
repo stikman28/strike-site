@@ -12,17 +12,16 @@ const dot=(q,r=7)=>`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${r}" fill="var
 const arrow=(a,b,c,w=5)=>{const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),h=16;return L(a,b,c,w)+`<path d="M${r1(b[0]-h*Math.cos(ang-.5))} ${r1(b[1]-h*Math.sin(ang-.5))} L${r1(b[0])} ${r1(b[1])} L${r1(b[0]-h*Math.cos(ang+.5))} ${r1(b[1]-h*Math.sin(ang+.5))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`};
 
 // pose library: a = left arm (0 hanging, + toward backswing), b = wrist hinge, r = shoulder turn 0..1
-const P={address:{a:14,b:-8,r:0},takeaway:{a:62,b:58,r:.45},top:{a:118,b:96,r:.85},lap:{a:90,b:92,r:.5,dn:1},late:{a:40,b:60,r:.3,dn:1},impact:{a:-6,b:0,r:.15,dn:1},ext:{a:-48,b:-26,r:.5,dn:1},finish:{a:-128,b:-96,r:.9,dn:1}};
+const P={address:{a:14,b:-8,r:0},takeaway:{a:62,b:58,r:.45},top:{a:118,b:96,r:.85},lap:{a:88,b:92,r:.5,dn:1},late:{a:40,b:60,r:.3,dn:1},impact:{a:-6,b:0,r:.15,dn:1},ext:{a:-48,b:-26,r:.5,dn:1},finish:{a:-128,b:-96,r:.9,dn:1}};
 const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
 function geo(p,o={}){
  const La=o.La||130,Lc=o.Lc||172,H=[300+(p.hub||0),250];const th=rad(p.th??(p.a>=0?-p.r*105:p.r*120)),hw=58,vx=hw*Math.cos(th),vy=-.62*hw*Math.sin(th),al=-rad(6+12*(+p.dn||0));
  const sx=vx*Math.cos(al)-vy*Math.sin(al),sy=vx*Math.sin(al)+vy*Math.cos(al),S=[H[0]+sx,H[1]+sy],R=[H[0]-sx,H[1]-sy];
  const da=dir(p.a),Pp=[S[0]+da[0]*La,S[1]+da[1]*La],dc=dir(p.a+p.b),C=[Pp[0]+dc[0]*Lc,Pp[1]+dc[1]*Lc];
- const Lu=68,Lf=64,dx=Pp[0]-R[0],dy=Pp[1]-R[1],d=Math.hypot(dx,dy);
- // the elbow always folds to the same side, so it never jumps
- const a1=Math.acos(Math.max(-1,Math.min(1,(Lu*Lu+d*d-Lf*Lf)/(2*Lu*d)))),bb=Math.atan2(dy,dx);let E=[R[0]+Math.cos(bb-a1)*Lu,R[1]+Math.sin(bb-a1)*Lu];
- // near the top of the backswing the right elbow folds down under the left arm, so the right arm stays visible (blended so animations don't jump)
- const t0=Math.min(1,Math.max(0,(p.a-62)/50)),tu=(1-Math.min(1,Math.max(0,+p.dn||0)))*t0*t0*(3-2*t0);if(tu>0){const Et=[(R[0]+Pp[0])/2+14,Math.max(R[1],Pp[1])+58];E=[E[0]+(Et[0]-E[0])*tu,E[1]+(Et[1]-E[1])*tu]}
+ // the right elbow always points down toward the right hip: folded at the top, close to the side coming down, long after the strike.
+ // hi = near the top, where it makes about a right angle under the left arm. Seen face on, the part of the fold that points at you is hidden, so the elbow can cross the arm line without a jump
+ const dx=Pp[0]-R[0],dy=Pp[1]-R[1],d=Math.max(1,Math.hypot(dx,dy)),u0=Math.min(1,Math.max(0,(p.a-60)/45)),hi=u0*u0*(3-2*u0),h0=Math.sqrt(Math.max(0,66*66-d*d/4)),fold=h0+Math.max(0,56-h0)*hi,q=[-.1+.55*hi,1],along=(q[0]*dx+q[1]*dy)/d;
+ const E=[(R[0]+Pp[0])/2+fold*(q[0]-along*dx/d),(R[1]+Pp[1])/2+fold*(q[1]-along*dy/d)];
  return {H,S,R,P:Pp,C,E,p};
 }
 // where the head faces: eyes on the ball from address through extension, then round to the target at the finish.
@@ -103,7 +102,7 @@ function motion(keys,N=160){ // keys = [[time, [numbers]]]; gives back a functio
  for(let k=n-1;k>=0;k--)for(let c=0;c<w;c++){for(let q=k+1;q<Math.min(n,k+4);q++)B[k][c]-=A[k][q]*B[q][c];B[k][c]/=A[k][k]}
  return t=>{const g=Math.min(1,Math.max(0,t))*N,i=Math.min(N-1,Math.floor(g)),u=g-i,[a,b,c,d]=[-1,0,1,2].map(k=>B[Math.min(N,Math.max(0,i+k))]);
   return Array.from(b,(y,q)=>y+.5*u*(c[q]-a[q]+u*(2*a[q]-5*y+4*c[q]-d[q]+u*(3*(y-c[q])+d[q]-a[q]))))}}
-const TH={address:0,takeaway:-47,top:-89,lap:-60,impact:18,after:54,finish:108};
+const TH={address:0,takeaway:-47,top:-89,lap:-70,impact:18,after:54,finish:108};
 const POSE={address:P.address,takeaway:P.takeaway,top:P.top,lap:P.lap,impact:P.impact,after:AFTER,finish:P.finish};
 const chan=k=>{const p=POSE[k],b=LB[k];return [p.a,p.b,TH[k],p.dn?1:0,b.hx,b.h,b.kl[0],b.kl[1],b.kt[0],b.kt[1],b.heel,b.pads[0],b.pads[1],{after:6,finish:26}[k]||0]};
 const track=motion(Object.keys(AT).map(k=>[AT[k],chan(k)]));
