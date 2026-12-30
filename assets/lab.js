@@ -52,7 +52,7 @@
         [A.after, 'Through', 'Through: it keeps opening', 'The master lever keeps opening and both arms extend down the line. The right shoulder takes the place of the left.'],
         [A.finish, 'Finish', 'Finish: in balance', 'The arms fold in a gentle recoil, and you stop on your left foot, in balance.'],
       ], t => { S.look = look; stage.innerHTML = paint(BOX, 'Stikman swinging, with the chosen levers in color', S.figure(t, { on: on() })); }, [
-        [.6, S.HIT - .012, 'Release: the hinge lets go', 'Last in line. The club pulls outward and the wrist hinge opens, so all the speed built by the turn and the other levers reaches the clubhead.'],
+        [.6, S.HIT - .012, 'Release: the hinge lets go', 'Last in line. The club pulls outward and the wrist hinge opens, so all the speed built by the turn and the other levers reaches the clubhead. The turn straightens your right arm for you. You can add a push with it here, late, if you like to hit.'],
         [S.HIT + .012, .72, 'Past the ball', 'The left arm and club pass the ball as one long lever, and both arms start to reach down the line.'],
       ]);
       keys.forEach(k => k.addEventListener('change', show));
@@ -150,7 +150,7 @@
         [A.address, 'Address', 'Address: nothing is set yet', 'Speed has two sources. The ground powers the turn of your body, and four levers pass that turn on to the clubhead.'],
         [A.top, 'Top', 'Top: turned and set', 'The body has turned over the right foot and all four levers are set: shoulder line, left arm, right arm and the wrist hinge that holds the club.'],
         [A.lap, 'Down', 'Down: the ground turns the body', 'The right foot pushes down to start, then the left foot pushes down to finish the hip turn. The shoulders follow, the master lever starts to open, and the hinge waits.'],
-        [S.HIT, 'Impact', 'Impact: the last lever lets go', 'The right arm straightens and the wrist hinge opens. Each part has added to the one before, and it all arrives together at the ball. Look how far apart the red dots are.'],
+        [S.HIT, 'Impact', 'Impact: the last lever lets go', 'The turn has straightened the right arm and the wrist hinge opens. Each part has added to the one before, and it all arrives together at the ball. Look how far apart the red dots are.'],
         [A.finish, 'Finish', 'Finish: all of it spent', 'Every lever has been used and the body has turned all the way through. You end in balance on the left foot.'],
       ], draw);
       pick($('how'), how, v => { how = v; bars(); show(); if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start' }); if (!still) $('play').dispatchEvent(new CustomEvent('restart')); }); bars();
