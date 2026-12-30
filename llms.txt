@@ -35,7 +35,7 @@
 
 - [The swing levers](https://stikman28.github.io/strike-site/lab-levers.html): What moves the club? Play the swing, slow it down, and light up one lever at a time.
 - [The swing in 3D](https://stikman28.github.io/strike-site/lab-3d-swing.html): What does the swing look like from every side? Walk around Stikman and stop the swing anywhere.
-- [Speed and the width of the arc](https://stikman28.github.io/strike-site/lab-speed.html): Where does clubhead speed come from? Turn faster, or keep the left arm long, and watch what the clubhead does.
+- [Where the speed comes from](https://stikman28.github.io/strike-site/lab-speed.html): Where does clubhead speed come from? See the ground, the turn and the four levers build speed in order, and what is lost when one is missing.
 - [Pressure under your feet](https://stikman28.github.io/strike-site/lab-pressure.html): How do I use the ground? Step through the five checkpoints and see where the pressure goes.
 - [The bottom of the swing](https://stikman28.github.io/strike-site/lab-low-point.html): Why do I hit it fat or thin? Move the hips and see where the club meets the ground.
 - [Read your ball flight](https://stikman28.github.io/strike-site/lab-ball-flight.html): Why did my ball curve? Set the clubface and the path, then test yourself on a mystery shot.

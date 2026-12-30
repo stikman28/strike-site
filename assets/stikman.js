@@ -110,7 +110,7 @@ const track=motion(Object.keys(AT).map(k=>[AT[k],chan(k)]));
 function swing(t){const v=track(t),one=x=>Math.min(1,Math.max(0,x));
  return {p:{a:v[0],b:v[1],r:0,th:v[2],dn:one(v[3]),hub:v[13]},lb:{hx:v[4],h:v[5],kl:[v[6],v[7]],kt:[v[8],v[9]],heel:one(v[10]),pads:[one(v[11]),one(v[12])],hips:t<.02||t>.92?0:t<.44?-1:1},toe:Math.min(1,Math.max(-1,(t-.682)/.03))}}
 // the body at time t; the club reaches a touch farther around the strike, so it meets the ball
-const at=t=>geo(swing(t).p,{Lc:172+18*Math.exp(-(((t-AT.impact+.012)/.04)**2))});
+const reach=t=>172+18*Math.exp(-(((t-AT.impact+.012)/.04)**2)),at=t=>geo(swing(t).p,{Lc:reach(t)});
 // the moment the clubhead reaches the ball
 const HIT=(()=>{let t=AT.lap;while(at(t).C[0]<geo(P.address).C[0]&&t<1)t+=.001;return t})();
 // Stikman at time t of the swing, as SVG inner markup; once struck, the ball flies off toward the target
@@ -132,7 +132,7 @@ function pendulum(u, size) {
   const lb = { hx: m(A.hx, B.hx, t), h: m(A.h, B.h, t), kl: mv(A.kl, B.kl), kt: mv(A.kt, B.kt), heel: m(A.heel, B.heel, t), pads: mv(A.pads, B.pads), hips: 0 };
   return { p, lb, toe: Math.min(1, Math.max(-1, -1 - u / .15)) };
 }
-const api = { P, LB, AFTER, BALL, geo, man, hinge, hipTurn, lbAuto, motion, swing, AT, HIT, figure, path, pendulum, L, T, dot, arrow, r1, rad, dir, ease,
+const api = { P, LB, AFTER, BALL, geo, man, hinge, hipTurn, lbAuto, motion, reach, swing, AT, HIT, figure, path, pendulum, L, T, dot, arrow, r1, rad, dir, ease,
   get look() { return ST; }, set look(v) { ST = v; } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Stikman = api;
 })(typeof window !== 'undefined' ? window : globalThis);

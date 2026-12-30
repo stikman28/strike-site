@@ -1,7 +1,7 @@
 // The 3D figures in the Swing lab: walk around the swing, and watch the ball fly.
-import * as T from './vendor/three.js?v=23f7f8b8';
-import { body, HIT, BALL, AT, TILT as LEAN } from './body3d.js?v=23f7f8b8';
-import { flight } from './flight3d.js?v=23f7f8b8';
+import * as T from './vendor/three.js?v=7bbd9015';
+import { body, HIT, BALL, AT, TILT as LEAN } from './body3d.js?v=7bbd9015';
+import { flight } from './flight3d.js?v=7bbd9015';
 
 const lab = document.querySelector('[data-lab]'), stage = document.getElementById('stage'), { player, pick, press, text } = window.Lab;
 const $ = id => document.getElementById(id), V = a => new T.Vector3(...a);
@@ -146,11 +146,11 @@ function swing() {
     [AT.address, 'Address', 'Address: balanced', 'Weight on the balls of both feet, back straight, arms hanging. The angle you set here is your reference.'],
     [AT.takeaway, 'Takeaway', 'Takeaway: all together', 'Hips, shoulders, arms and club start as one. The left shoulder begins to work down.'],
     [AT.top, 'Top', 'Top: wound and folded', 'The shoulders have turned on their tilted circle, square to the spine. The right arm has folded and supports the left.'],
-    [AT.lap, 'Down', 'Coming down: hips first', 'The hips have shifted a few inches and are already turning. The wrist hinge still holds.'],
+    [AT.lap, 'Down', 'Coming down: hips first', 'The push from the ground has shifted the hips a few inches and is turning them. The levers wait their turn, and the wrist hinge still holds.'],
     [HIT, 'Impact', 'Impact: behind the ball', 'Hips open, left leg firm, head and chest still behind the ball. The left arm and club are very nearly one line.'],
     [AT.after, 'Through', 'Through: extend', 'The right shoulder has taken the place of the left. Both arms reach down the line.'],
     [AT.finish, 'Finish', 'Finish: in balance', 'You come to rest on your left foot, facing the target.'],
-  ], show, [[.6, HIT - .015, 'Release: the hinge lets go', 'The club is on the way to the ball, and the wrist hinge opens for the last burst of speed.'],
+  ], show, [[.6, HIT - .015, 'Release: the hinge lets go', 'The club is on the way to the ball, and the wrist hinge, the last lever, passes on all the speed built before it.'],
     [.775, .85, 'Extension: both arms long', 'The arms swing on down the line, long together, as the club travels around its arc. They fold only after this.']]);
   recolor(st, [target]);
 }
