@@ -60,7 +60,7 @@
     },
 
     pressure() {
-      const foot = (x, y, lead, dark, inside) => `<g transform="translate(${x} ${y}) scale(1 -1) rotate(${lead ? 24 : 4})"><path id="f${lead}" d="M0-62C20-62 26-42 25-22C24-4 17 6 18 26C19 48 12 60 0 60S-19 48-18 26C-17 6-24-4-25-22C-26-42-20-62 0-62Z" fill="var(--ink)" fill-opacity="${dark.toFixed(2)}" stroke="var(--ink)" stroke-width="4"/>${inside > .02 ? `<path d="M22-38Q29-14 17 8" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round" opacity="${inside.toFixed(2)}"/>` : ''}</g>`;
+      const foot = (x, y, lead, dark, inside) => `<g transform="translate(${x} ${y}) rotate(180) scale(1 -1) rotate(${lead ? 24 : 4})"><path id="f${lead}" d="M0-62C20-62 26-42 25-22C24-4 17 6 18 26C19 48 12 60 0 60S-19 48-18 26C-17 6-24-4-25-22C-26-42-20-62 0-62Z" fill="var(--ink)" fill-opacity="${dark.toFixed(2)}" stroke="var(--ink)" stroke-width="4"/>${inside > .02 ? `<path d="M22-38Q29-14 17 8" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round" opacity="${inside.toFixed(2)}"/>` : ''}</g>`;
       player([
         [A.address, 'Address', 'Address: balanced', 'The same under each foot, toward the front, with soft knees. Start out of balance and you have nothing to push from.'],
         [A.top, 'Top', 'The top: ready to push', 'The turn has carried the pressure to the inside of the right foot, where you can use it. If it rolls to the outer edge, you have swayed.'],
@@ -77,12 +77,12 @@
         const push = (x, k, w) => k < .03 ? '' : `<g opacity="${Math.min(1, k * 1.6).toFixed(2)}">` + S.arrow([x, 582], [x, 590 + 60 * k], '#ffd43b', 13) + `</g><text x="${x + (w ? 26 : -26)}" y="632" text-anchor="${w ? 'start' : 'end'}" font-size="29" font-weight="700" fill="#fff" opacity="${k.toFixed(2)}">push down</text>`;
         const hips = k => { const c = [300 + lb.hx, 398], w = 40 + 26 * k; return S.arrow([c[0] + w - 12, c[1] + 9], [c[0] + w, c[1] - 1], 'var(--foot)', 7) + `<path d="M${r(c[0] - w)} ${c[1] - 1} Q${r(c[0])} ${c[1] + 30} ${r(c[0] + w)} ${c[1] - 1}" fill="none" stroke="var(--foot)" stroke-width="7" stroke-linecap="round"/>`; }, turning = Math.max(one * .4, two);
         stage.innerHTML = paint('40 -20 540 690', 'Stikman swinging. Arrows show each foot pushing down into the ground.', `<rect x="-600" y="566" width="1800" height="400" fill="var(--turf2)"/>` + S.man(g, { on: '', lb, pads: p, bx: f > 0 ? 9999 : S.BALL(), toe: s.toe })
-          + (turning > .03 ? `<g opacity="${Math.min(1, turning * 2).toFixed(2)}">${hips(turning)}</g>` : t < A.top ? S.hipTurn(g, lb) : '') + push(236, one, 0) + push(366, two, 1)
+          + (turning > .03 ? `<g opacity="${Math.min(1, turning * 2).toFixed(2)}">${hips(turning)}</g>` : t < A.top ? S.hipTurn(g, lb) : '') + push(236, one, 0) + push(366, two, 1) + S.arrow([470, 12], [556, 12], 'var(--soft)', 6) + S.T(513, 58, 'target', { f: 38, c: 'var(--soft)' })
           + (f > 0 && f < 1.5 ? `<circle cx="${r(S.BALL() + 300 * f)}" cy="${r(551 - 190 * f)}" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>` : ''));
         const inside = Math.max(0, 1 - Math.abs(t - A.top) / .16), ring = (x, k) => k < .03 ? '' : `<ellipse cx="${x}" cy="78" rx="${r(44 + 8 * k)}" ry="${r(68 + 6 * k)}" fill="none" stroke="var(--foot)" stroke-width="6" opacity="${k.toFixed(2)}"/>`;
         const name = (x, side, k, n) => S.T(x, 176, k > .4 ? `${side}: push ${n}` : `${side} foot`, { f: 22, c: k > .4 ? 'var(--ink)' : 'var(--soft)' });
-        $('feet').innerHTML = paint('0 0 420 190', 'Your feet from above. The darker foot carries more pressure, and a ring marks the foot that is pushing down. The ball is below the toes.', ring(130, one) + ring(280, two) + foot(130, 78, 0, p[0], inside) + foot(280, 78, 1, p[1], 0)
-          + name(130, 'right', one, 1) + name(284, 'left', two, 2) + S.arrow([356, 40], [404, 40], 'var(--soft)', 3) + S.T(380, 70, 'target', { f: 21, c: 'var(--soft)' }));
+        $('feet').innerHTML = paint('0 -44 420 234', 'Your feet from above, as you see them looking down: the ball in front of your toes, the target on your left, the left foot nearer to it. A foot fills in as it carries more pressure, and a ring marks the foot that is pushing down.', ring(290, one) + ring(140, two) + foot(290, 78, 0, p[0], inside) + foot(140, 78, 1, p[1], 0) + `<circle cx="212" cy="-22" r="9" fill="var(--bg)" stroke="var(--soft)" stroke-width="3"/>`
+          + name(290, 'right', one, 1) + name(136, 'left', two, 2) + S.arrow([64, -22], [16, -22], 'var(--soft)', 3) + S.T(42, 8, 'target', { f: 21, c: 'var(--soft)' }) + S.T(350, -14, 'looking down', { f: 21, c: 'var(--soft)' }));
       }, [
         [S.HIT + .012, .84, 'Through: the turn finishes', 'The push on the left has carried the hips all the way around. The right heel comes up because of the turn, while you stay tall over a firm left leg.'],
       ]);

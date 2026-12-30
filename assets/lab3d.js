@@ -1,7 +1,7 @@
 // The 3D figures in the Swing lab: walk around the swing, and watch the ball fly.
-import * as T from './vendor/three.js?v=707041d9';
-import { body, HIT, BALL, AT, TILT as LEAN } from './body3d.js?v=707041d9';
-import { flight } from './flight3d.js?v=707041d9';
+import * as T from './vendor/three.js?v=30307643';
+import { body, HIT, BALL, AT, TILT as LEAN } from './body3d.js?v=30307643';
+import { flight } from './flight3d.js?v=30307643';
 
 const lab = document.querySelector('[data-lab]'), stage = document.getElementById('stage'), { player, pick, press, text } = window.Lab;
 const $ = id => document.getElementById(id), V = a => new T.Vector3(...a);
@@ -79,13 +79,13 @@ function swing() {
   const at = [.08, 1.06, .3], notes = {
     face: ['Face on', 'The view in most of the book\u2019s figures. Watch the head: steady, not still, while everything turns around it.'],
     line: ['Down the line', 'You are looking toward the target. From waist high to waist high the club stays on one plane. Turn on the swing plane to see it.'],
-    top: ['From above', 'Going back, the shoulders turn farther than the hips. Coming down, the hips lead. After the strike both arms reach out toward the target.'],
+    top: ['From above', 'The target is on your left, as you see it looking down. Going back, the shoulders turn farther than the hips. Coming down, the hips lead. After the strike both arms reach out toward the target.'],
     back: ['From behind', 'The view nobody gives you on the range. Watch the right heel come up as the hips turn through.'],
     // no button for this one now (bruce, Dec 30): it did not teach well. To bring it back, add data-v="eyes" in 3d-swing.html
     eyes: ['Your own eyes', 'This is roughly what you see when you swing. Your eyes stay on the ball until it has gone.'],
   };
   let look = null;
-  const st = makeStage({ face: { turn: 0, rise: 8, far: 5.2, at }, line: { turn: -90, rise: 3, far: 5.2, at: [0, 1.06, .1] }, top: { turn: 0, rise: 88, far: 5.8, at: [.1, .8, .1] }, back: { turn: 180, rise: 10, far: 5.2, at }, eyes: { lock: c => look(c) } }, 'face',
+  const st = makeStage({ face: { turn: 0, rise: 8, far: 5.2, at }, line: { turn: -90, rise: 3, far: 5.2, at: [0, 1.06, .1] }, top: { turn: 180, rise: 88, far: 5.8, at: [.1, .8, .1] }, back: { turn: 180, rise: 10, far: 5.2, at }, eyes: { lock: c => look(c) } }, 'face',
     'Stikman in 3D. Drag sideways or use the arrow keys to walk around.');
   const { scene } = st, ink = paint('--ink'), bg = new T.MeshBasicMaterial({ color: 0xffffff }), lever = { s: paint('--sh'), a: paint('--arm'), c: paint('--club'), r: paint('--rt') };
   const grass = mesh(new T.CircleGeometry(1.32, 96), paint('--turf2'), scene); grass.rotation.x = -Math.PI / 2; grass.position.set(.06, -.004, .42);
