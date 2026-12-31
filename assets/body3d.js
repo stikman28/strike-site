@@ -24,7 +24,7 @@ const ramp = x => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u
 // Waist high to waist high the club stays on the plane. Above that the arms lift it, but it stays parallel to the plane.
 const rise = a => a > 0 ? .12 * ramp((a - 45) / 70) : .06 * ramp((-a - 60) / 70);
 // both arms stay long until the hands are chest high after the strike, then the left one folds
-const FOLD = 38, UPTO = 88, END = 138, fold = a => FOLD * ramp((-a - UPTO) / (END - UPTO));
+const FOLD = 24, UPTO = 88, END = 138, fold = a => FOLD * ramp((-a - UPTO) / (END - UPTO));
 
 // what each number means: th shoulder turn and hip hip turn (degrees, minus = away from the target); p pelvis; h hub, the top of the chest;
 // a left arm, as an angle in the plane (0 = down at the ball); w wrist hinge, the club against the left arm; up hands above the plane;
@@ -37,8 +37,8 @@ const KEYS = [
   [AT.lap,      [-58,  4,  .055, .928, -.09, -.022, 1.338, .165,  78, 80, 0,   .06, 0,  .62, .36]],
   [AT.impact,   [14,   42, .09,  .945, -.08, -.02, 1.318, .165,   5, 4, .025, .35, 0,  .84, .16]],
   [AT.after,    [72,   68, .125, .96, -.05, -.02, 1.345, .14,  -54, -14, .015, .72,  .1, .92, .08]],
-  [.815,        [106,   86, .145, .965, -.02, .03, 1.40, .08,  -96, -42, 0, .9,  .55, .94, .05]],
-  [AT.finish,   [126,  98, .16,  .97, .0,   .11, 1.47,  .02, -138, -104, 0, 1,   1,  .95, .04]],
+  [.815,        [106,   86, .165, .968, .01, .065, 1.42, .08,  -96, -42, 0, .9,  .55, .94, .05]],
+  [AT.finish,   [126,  98, .205, .976, .06,  .185, 1.48,  .06, -136, -100, 0, 1,   1,  .95, .04]],
 ];
 
 // joined into one smooth movement by the same code the drawn figures use

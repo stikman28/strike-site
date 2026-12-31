@@ -15,12 +15,14 @@ const arrow=(a,b,c,w=5)=>{const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),h=16;return 
 const P={address:{a:14,b:-8,r:0},takeaway:{a:62,b:58,r:.45},top:{a:118,b:96,r:.85},lap:{a:88,b:92,r:.5,dn:1},late:{a:40,b:60,r:.3,dn:1},impact:{a:-6,b:0,r:.15,dn:1},ext:{a:-48,b:-26,r:.5,dn:1},finish:{a:-128,b:-96,r:.9,dn:1}};
 const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
 function geo(p,o={}){
- const La=o.La||130,Lc=o.Lc||172,H=[300+(p.hub||0),250];const th=rad(p.th??(p.a>=0?-p.r*105:p.r*120)),hw=58,vx=hw*Math.cos(th),vy=-.62*hw*Math.sin(th),al=-rad(6+12*(+p.dn||0));
+ // fin = 0 through extension, 1 at the finish: the body stands tall over the left foot, the shoulders level out and the arms stay long
+ const fin=p.fin??(p.dn?Math.min(1,Math.max(0,(-62-p.a)/38)):0),La=(o.La||130)+34*fin,Lc=o.Lc||172,H=[300+(p.hub||0)+40*fin,250-7*fin];
+ const th=rad((p.th??(p.a>=0?-p.r*105:p.r*120))+18*fin),hw=58,vx=hw*Math.cos(th),vy=-.62*hw*Math.sin(th)*(1-.85*fin),al=-rad(6+12*(+p.dn||0))*(1-fin);
  const sx=vx*Math.cos(al)-vy*Math.sin(al),sy=vx*Math.sin(al)+vy*Math.cos(al),S=[H[0]+sx,H[1]+sy],R=[H[0]-sx,H[1]-sy];
  const da=dir(p.a),Pp=[S[0]+da[0]*La,S[1]+da[1]*La],dc=dir(p.a+p.b),C=[Pp[0]+dc[0]*Lc,Pp[1]+dc[1]*Lc];
  // the right elbow always points down toward the right hip: folded at the top, close to the side coming down, long after the strike.
  // hi = near the top, where it makes about a right angle under the left arm. Seen face on, the part of the fold that points at you is hidden, so the elbow can cross the arm line without a jump
- const dx=Pp[0]-R[0],dy=Pp[1]-R[1],d=Math.max(1,Math.hypot(dx,dy)),u0=Math.min(1,Math.max(0,(p.a-60)/45)),hi=u0*u0*(3-2*u0),h0=Math.sqrt(Math.max(0,66*66-d*d/4)),fold=h0+Math.max(0,56-h0)*hi,q=[-.1+.55*hi,1],along=(q[0]*dx+q[1]*dy)/d;
+ const dx=Pp[0]-R[0],dy=Pp[1]-R[1],d=Math.max(1,Math.hypot(dx,dy)),u0=Math.min(1,Math.max(0,(p.a-60)/45)),hi=u0*u0*(3-2*u0),x0=Math.max(0,66*66-d*d/4),h0=x0?Math.sqrt(x0)*x0/(x0+400*Math.max(0,fin)):0,fold=h0+Math.max(0,56-h0)*hi,q=[-.1+.55*hi,1],along=(q[0]*dx+q[1]*dy)/d;
  const E=[(R[0]+Pp[0])/2+fold*(q[0]-along*dx/d),(R[1]+Pp[1])/2+fold*(q[1]-along*dy/d)];
  return {H,S,R,P:Pp,C,E,p};
 }
@@ -80,7 +82,7 @@ const LB={address:{hx:0,h:0,kl:[350,465],kt:[252,465],heel:0,pads:[.35,.35],hips
 // after the strike: right arm extended, both arms reaching toward the target, club rising
 const AFTER={a:-50,b:-88,r:.45,dn:1};
 const BALL=()=>r1(geo(P.address).C[0]+4);
-LB.finish={hx:26,h:1,kl:[364,456],kt:[330,470],heel:1,pads:[.04,.95],hips:1};
+LB.finish={hx:46,h:1,kl:[363,460],kt:[312,466],heel:1,pads:[.04,.95],hips:1};
 // lower body for any pose: backswing blends address to top by the shoulder turn; downswing follows the left arm from top to finish
 function lbAuto(p){const lr=(A,B,t)=>{t=Math.min(1,Math.max(0,t));const m=(a,b)=>a+(b-a)*t;return {hx:m(A.hx,B.hx),h:m(A.h,B.h),kl:[m(A.kl[0],B.kl[0]),m(A.kl[1],B.kl[1])],kt:[m(A.kt[0],B.kt[0]),m(A.kt[1],B.kt[1])],heel:m(A.heel,B.heel)}};
  if(!p.dn)return lr(LB.address,LB.top,p.r/.85);
@@ -104,10 +106,10 @@ function motion(keys,N=160){ // keys = [[time, [numbers]]]; gives back a functio
   return Array.from(b,(y,q)=>y+.5*u*(c[q]-a[q]+u*(2*a[q]-5*y+4*c[q]-d[q]+u*(3*(y-c[q])+d[q]-a[q]))))}}
 const TH={address:0,takeaway:-47,top:-89,lap:-70,impact:18,after:54,finish:108};
 const POSE={address:P.address,takeaway:P.takeaway,top:P.top,lap:P.lap,impact:P.impact,after:AFTER,finish:P.finish};
-const chan=k=>{const p=POSE[k],b=LB[k];return [p.a,p.b,TH[k],p.dn?1:0,b.hx,b.h,b.kl[0],b.kl[1],b.kt[0],b.kt[1],b.heel,b.pads[0],b.pads[1],{after:6,finish:26}[k]||0]};
+const chan=k=>{const p=POSE[k],b=LB[k];return [p.a,p.b,TH[k],p.dn?1:0,b.hx,b.h,b.kl[0],b.kl[1],b.kt[0],b.kt[1],b.heel,b.pads[0],b.pads[1],{after:6}[k]||0,k==='finish'?1:0]};
 const track=motion(Object.keys(AT).map(k=>[AT[k],chan(k)]));
 function swing(t){const v=track(t),one=x=>Math.min(1,Math.max(0,x));
- return {p:{a:v[0],b:v[1],r:0,th:v[2],dn:one(v[3]),hub:v[13]},lb:{hx:v[4],h:v[5],kl:[v[6],v[7]],kt:[v[8],v[9]],heel:one(v[10]),pads:[one(v[11]),one(v[12])],hips:t<.02||t>.92?0:t<.44?-1:1},toe:Math.min(1,Math.max(-1,(t-.682)/.03))}}
+ return {p:{a:v[0],b:v[1],r:0,th:v[2],dn:one(v[3]),hub:v[13],fin:v[14]},lb:{hx:v[4],h:v[5],kl:[v[6],v[7]],kt:[v[8],v[9]],heel:one(v[10]),pads:[one(v[11]),one(v[12])],hips:t<.02||t>.92?0:t<.44?-1:1},toe:Math.min(1,Math.max(-1,(t-.682)/.03))}}
 // the body at time t; the club reaches a touch farther around the strike, so it meets the ball
 const reach=t=>172+18*Math.exp(-(((t-AT.impact+.012)/.04)**2)),at=t=>geo(swing(t).p,{Lc:reach(t)});
 // the moment the clubhead reaches the ball
@@ -123,8 +125,8 @@ function pendulum(u, size) {
   const back = size ? { a: 88, b: 78, r: .62 } : { a: 44, b: 46, r: .32 };
   const thru = size ? { a: -88, b: -66, r: .7 } : { a: -50, b: -38, r: .42 };
   const at = P.address, m = (x, y, t) => x + (y - x) * t;
-  const p = u >= 0 ? { a: m(at.a, back.a, u), b: m(at.b, back.b, u), r: 0, th: -105 * back.r * u }
-                   : { a: m(at.a, thru.a, -u), b: m(at.b, thru.b, -u), r: 0, th: 120 * thru.r * -u };
+  const p = u >= 0 ? { fin: 0, a: m(at.a, back.a, u), b: m(at.b, back.b, u), r: 0, th: -105 * back.r * u }
+                   : { fin: 0, a: m(at.a, thru.a, -u), b: m(at.b, thru.b, -u), r: 0, th: 120 * thru.r * -u };
   const x = Math.min(1, Math.max(0, (at.a - p.a) / 40)); p.dn = x * x * (3 - 2 * x);
   const A = LB.address, B = u >= 0 ? LB.top : LB.after, t = Math.abs(u) * (size ? .8 : .5);
   const mv = (i, j) => [m(i[0], j[0], t), m(i[1], j[1], t)];
