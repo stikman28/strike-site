@@ -116,8 +116,8 @@ const reach=t=>172+18*Math.exp(-(((t-AT.impact+.012)/.04)**2)),at=t=>geo(swing(t
 const HIT=(()=>{let t=AT.lap;while(at(t).C[0]<geo(P.address).C[0]&&t<1)t+=.001;return t})();
 // Stikman at time t of the swing, as SVG inner markup; once struck, the ball flies off toward the target
 function figure(t,o={}){const s=swing(t),g=at(t),f=(t-HIT)/.045,gone=f>0;
- return man(g,{on:o.on||'',lb:s.lb,pads:o.pads===false?null:o.pads||s.lb.pads,bx:gone?9999:BALL(),toe:s.toe})+(o.turn?hipTurn(g,s.lb):'')
- +(gone&&f<1.5?`<circle cx="${r1(BALL()+300*f)}" cy="${r1(551-190*f)}" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>`:'')}
+ return man(g,{on:o.on||'',lb:s.lb,pads:o.pads===false?null:o.pads||s.lb.pads,bx:gone||o.dry?9999:BALL(),toe:s.toe})+(o.turn?hipTurn(g,s.lb):'')
+ +(gone&&!o.dry&&f<1.5?`<circle cx="${r1(BALL()+300*f)}" cy="${r1(551-190*f)}" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>`:'')}
 // the clubhead's path between two times, as points
 function path(t0,t1,n=120){const out=[];for(let i=0;i<=n;i++)out.push(at(t0+(t1-t0)*i/n).C);return out}
 // pendulum swing: u runs -1 (through) .. 1 (back); size 0 = waist high, 1 = three-quarter
