@@ -79,12 +79,13 @@ window.Practice = { stop() {}, busy: false }; // whichever figure is moving; sta
     // a still picture of item i: the position itself, not the way into it
     const rest = i => { parts = o.peek(i); k = 0; t = parts[0].still ?? 0; mode = ''; pick(i); draw(); put(big, ''); put(word, ''); label(); };
     go.addEventListener('click', () => { if (raf && mode === 'full') return halt(); if (mode === 'paused') return run('full'); if (raf) halt(); play('full', o.full(now)); });
-    if (show) show.addEventListener('click', () => { if (raf && mode === 'peek') return halt(); if (raf) halt(); play('peek', o.peek(now)); });
+    if (show) show.addEventListener('click', () => { if (o.one) { if (raf) halt(); return play('full', o.one(now)); } if (raf && mode === 'peek') return halt(); if (raf) halt(); play('peek', o.peek(now)); });
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (raf) halt(); const i = +b.dataset.i; if (calm) return rest(i); pick(i); play('peek', o.peek(i)); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && raf) halt(); });
     rest(0);
     // it moves by itself once, the first time it comes into view, unless another figure is busy
     if (!calm && 'IntersectionObserver' in window) new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting) && !seen) { seen = true; ob.disconnect(); if (!raf && !mode && !window.Practice.busy) play('peek', o.peek(0)); } }, { threshold: .7 }).observe(q('.stage'));
+    return { reset() { if (raf) halt(); rest(now); } };
   }
 
   // ---- step 1: stretches ----
@@ -102,15 +103,21 @@ window.Practice = { stop() {}, busy: false }; // whichever figure is moving; sta
   // ---- step 2: stances ----
   const BOX = '50 -24 580 614', A = S.AT, ease = u => u * u * (3 - 2 * u);
   const ST = [
-    { at: A.address, n: 5, name: 'Address', how: 'Athletic and balanced, with soft knees. You should feel ready to move either way.' },
-    { at: A.top, n: 5, name: 'The top', how: 'Hips and shoulders have turned. The inside of your right foot holds the pressure.' },
-    { at: .6525, n: 15, name: 'Just before impact', how: 'The hips are turning toward the target, with your head and chest still back of the ball. The left side is firm and the right heel begins to come up.' },
-    { at: A.after, n: 5, name: 'After impact', how: 'Both arms reach long toward the target. The ball is gone and you are still extending.' },
-    { at: A.finish, n: 5, name: 'The finish', how: 'Tall over your left foot, in balance, as if you could stay there all day.' },
-  ].map(x => ({ ...x, dose: `Hold for ${x.n}` }));
+    { at: A.address, name: 'Address', how: 'Athletic and balanced, with soft knees. You should feel ready to move either way.' },
+    { at: A.top, name: 'The top', how: 'Hips and shoulders have turned. The inside of your right foot holds the pressure.' },
+    { at: .6525, name: 'Just before impact', how: 'The hips are turning toward the target, with your head and chest still back of the ball. The left side is firm and the right heel begins to come up.' },
+    { at: A.after, name: 'After impact', how: 'Both arms reach long toward the target. The ball is gone and you are still extending.' },
+    { at: A.finish, name: 'The finish', how: 'Tall over your left foot, in balance, as if you could stay there all day.' },
+  ];
+  const LONG = { 5: '5 counts', 60: '1 minute', 120: '2 minutes' };
+  const setHold = n => ST.forEach(x => { x.n = n; x.dose = `Hold for ${LONG[n]}`; });
+  setHold(5);
   const stance = (i, from, n) => { const x = ST[i], mv = i === from ? .6 : 1.9;
-    return { item: i, sec: mv + n, still: mv, draw: t => { const u = ST[from].at + (x.at - ST[from].at) * ease(Math.min(1, t / mv)); return S.figure(u, { dry: u > S.HIT }); }, count: t => t > mv ? Math.min(n, Math.floor(t - mv) + 1) : '', word: t => t > mv ? `of ${x.n}. ${x.name}` : `Move to ${x.name.toLowerCase()}` }; };
-  figure('live-stance', ST, { number: true, box: BOX, peek: i => [stance(i, Math.max(0, i - 1), 3)], full: i => ST.slice(i).map((x, j) => stance(i + j, Math.max(j ? i + j - 1 : i, 0), x.n)) });
+    return { item: i, sec: mv + n, still: mv, draw: t => { const u = ST[from].at + (x.at - ST[from].at) * ease(Math.min(1, t / mv)); return S.figure(u, { dry: u > S.HIT }); }, count: t => t > mv ? Math.min(n, Math.floor(t - mv) + 1) : '', word: t => t > mv ? `of ${x.n}${x.n > 5 ? ' seconds' : ''}. ${x.name}` : `Move to ${x.name.toLowerCase()}` }; };
+  const stances = figure('live-stance', ST, { number: true, one: i => [stance(i, Math.max(0, i - 1), ST[i].n)], box: BOX, peek: i => [stance(i, Math.max(0, i - 1), 3)], full: () => ST.map((x, j) => stance(j, Math.max(0, j - 1), x.n)) });
+
+  const hb = document.getElementById('hold'), mark = v => hb.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  hb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mark(b.dataset.v); setHold(+b.dataset.v); stances.reset(); }); mark('5');
 
   // ---- steps 4 and 5: whole swings ----
   const SET = .9, SW = 3.1, foot = 'var(--foot)', bell = (t, a, b) => Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (t - a) / (b - a)))));
