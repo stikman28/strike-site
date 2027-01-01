@@ -1,7 +1,7 @@
 // The 3D figures in the Swing lab: walk around the swing, and watch the ball fly.
-import * as T from './vendor/three.js?v=3d2f55e8';
-import { body, HIT, BALL, AT, TILT as LEAN } from './body3d.js?v=3d2f55e8';
-import { flight } from './flight3d.js?v=3d2f55e8';
+import * as T from './vendor/three.js?v=f90be00d';
+import { body, HIT, BALL, AT, TILT as LEAN } from './body3d.js?v=f90be00d';
+import { flight } from './flight3d.js?v=f90be00d';
 
 const lab = document.querySelector('[data-lab]'), stage = document.getElementById('stage'), { player, pick, press, text } = window.Lab;
 const $ = id => document.getElementById(id), V = a => new T.Vector3(...a);

@@ -12,7 +12,7 @@ const dot=(q,r=7)=>`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${r}" fill="var
 const arrow=(a,b,c,w=5)=>{const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),h=16;return L(a,b,c,w)+`<path d="M${r1(b[0]-h*Math.cos(ang-.5))} ${r1(b[1]-h*Math.sin(ang-.5))} L${r1(b[0])} ${r1(b[1])} L${r1(b[0]-h*Math.cos(ang+.5))} ${r1(b[1]-h*Math.sin(ang+.5))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`};
 
 // pose library: a = left arm (0 hanging, + toward backswing), b = wrist hinge, r = shoulder turn 0..1
-const P={address:{a:14,b:-8,r:0},takeaway:{a:62,b:58,r:.45},top:{a:118,b:96,r:.85},lap:{a:88,b:92,r:.5,dn:1},late:{a:40,b:60,r:.3,dn:1},impact:{a:-6,b:0,r:.15,dn:1},ext:{a:-48,b:-26,r:.5,dn:1},finish:{a:-128,b:-96,r:.9,dn:1}};
+const P={address:{a:14,b:-8,r:0},takeaway:{a:62,b:58,r:.45},top:{a:132,b:98,r:.85},lap:{a:88,b:92,r:.5,dn:1},late:{a:40,b:60,r:.3,dn:1},impact:{a:-6,b:0,r:.15,dn:1},ext:{a:-48,b:-26,r:.5,dn:1},finish:{a:-128,b:-96,r:.9,dn:1}};
 const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
 function geo(p,o={}){
  // fin = 0 through extension, 1 at the finish: the body stands tall over the left foot, the shoulders level out and the arms stay long
@@ -28,9 +28,9 @@ function geo(p,o={}){
 }
 // where the head faces: eyes on the ball from address through extension, then round to the target at the finish.
 // t = tilt in degrees (+ leans the crown toward the target), d = face shift, k = 0 facing out of the page, 1 facing the target
-const TILT=[[118,10],[90,-6],[40,-10],[0,-16],[-50,-28],[-62,-28],[-100,0]];
+const TILT=[[132,10],[90,-6],[40,-10],[0,-16],[-50,-28],[-62,-28],[-100,0]];
 function look(p){
- const dn=Math.min(1,Math.max(0,+p.dn||0)),r=p.th===undefined?(p.r||0)/.85:-p.th/89;let t=p.a>=118?10:0;
+ const dn=Math.min(1,Math.max(0,+p.dn||0)),r=p.th===undefined?(p.r||0)/.85:-p.th/89;let t=p.a>=132?10:0;
  for(let i=0;i<TILT.length-1;i++){const [a0,t0]=TILT[i],[a1,t1]=TILT[i+1];if(p.a<=a0&&p.a>=a1){const u=(a0-p.a)/(a0-a1);t=t0+(t1-t0)*u*u*(3-2*u);break}}
  t=10*Math.min(1,Math.max(0,r))*(1-dn)+t*dn;const u=dn*Math.min(1,Math.max(0,(-62-p.a)/50)),k=u*u*(3-2*u),d=t>0?-.4*t:-t/14;
  return {t:r1(t),d:d+(8-d)*k,k}}
@@ -47,10 +47,10 @@ function head(g){
 // one Stikman. on = levers in color ('sacr'), pads = [trail, lead] darkness
 function man(g,o={}){
  const on=o.on??'sacr',ink='var(--ink)',w=ST==='C'?5:7,p=g.p,lb=o.lb===false?null:(o.lb||lbAuto(p)),hip=lb?[300+lb.hx,365]:[300,365],hw=70*(1-.4*(lb?lb.h:p.r)),hl=[hip[0]+hw/2,hip[1]],hr=[hip[0]-hw/2,hip[1]];
- const kl=lb?lb.kl:[350,465],kt=lb?lb.kt:[252,465],hu=lb?lb.heel:0,at=[242+10*hu,558-26*hu],tt=hu?[232+12*hu,561]:[218,560];
+ const kl=lb?lb.kl:[350,465],kt=lb?lb.kt:[252,465],hu=lb?lb.heel:0,at=[242+10*hu,558-26*hu],tt=[241+3*hu,562],fl=1-Math.min(1,hu*2.5); // right foot nearly square to the target line: face on you see the front of the shoe, with a very small flare; it fades into the toe as the heel comes up
  let s=`<ellipse cx="300" cy="568" rx="190" ry="10" fill="var(--line)"/>`;
- if(o.pads)s+=`<ellipse cx="236" cy="562" rx="34" ry="9" fill="${ink}" fill-opacity="${o.pads[0]}"/><ellipse cx="366" cy="562" rx="34" ry="9" fill="${ink}" fill-opacity="${o.pads[1]}"/>`;
- s+=L(hl,kl,ink,w)+L(kl,[358,558],ink,w)+L(hr,kt,ink,w)+L(kt,at,ink,w)+L([358,558],[382,560],ink,w)+L(at,tt,ink,w)+L(hr,hl,ink,w)+L(g.H,hip,ink,w);
+ if(o.pads)s+=`<ellipse cx="240" cy="566" rx="28" ry="10" fill="${ink}" fill-opacity="${o.pads[0]}"/><ellipse cx="366" cy="562" rx="34" ry="9" fill="${ink}" fill-opacity="${o.pads[1]}"/>`;
+ s+=L(hl,kl,ink,w)+L(kl,[358,558],ink,w)+L(hr,kt,ink,w)+L(kt,at,ink,w)+L([358,558],[382,560],ink,w)+L(at,tt,ink,w)+(fl>.25?`<g opacity="${r1(Math.min(1,(fl-.25)/.35))}" transform="translate(${r1(tt[0])} 569) scale(${r1(70+fl*30)/100})"><path d="M-20 0 C-24 -12 -18 -21 -9 -21 C-3 -21 0 -24 6 -24 C13 -24 17 -18 16 0 Z" fill="var(--bg)" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M-18 -8 Q-9 -16 1 -7" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/></g>`:'')+L(hr,hl,ink,w)+L(g.H,hip,ink,w);
  s+=`<circle cx="${o.bx??300}" cy="551" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>`;
  const hi=k=>on.includes(k),W=o.w||10,da=k=>'';
  const seg=(k,a,b,ww)=>hi(k)?L(a,b,col(k),ww,da(k)):L(a,b,ink,k==='c'?4:w);
@@ -75,12 +75,12 @@ function hinge(g,word='hinge',f=24){
 // kl / kt = lead / trail knee, heel = trail heel lift 0..1, pads = [trail, lead] pressure, hips = turn arrow (-1 back, +1 through)
 const LB={address:{hx:0,h:0,kl:[350,465],kt:[252,465],heel:0,pads:[.35,.35],hips:0},
  takeaway:{hx:-2,h:.22,kl:[340,467],kt:[253,464],heel:0,pads:[.6,.25],hips:-1},
- top:{hx:-4,h:.45,kl:[328,470],kt:[254,463],heel:0,pads:[.8,.15],hips:-1},
+ top:{hx:0,h:.45,kl:[320,472],kt:[254,463],heel:0,pads:[.8,.15],hips:-1},
  lap:{hx:8,h:.3,kl:[352,464],kt:[262,467],heel:.05,pads:[.3,.7],hips:1},
  impact:{hx:16,h:.6,kl:[360,460],kt:[302,472],heel:.35,pads:[.2,.8],hips:1},
- after:{hx:22,h:.85,kl:[362,458],kt:[318,476],heel:.8,pads:[.08,.9],hips:1}};
-// after the strike: right arm extended, both arms reaching toward the target, club rising
-const AFTER={a:-50,b:-88,r:.45,dn:1};
+ after:{hx:30,h:.85,kl:[364,459],kt:[308,470],heel:.8,pads:[.08,.9],hips:1}};
+// after the strike: right arm extended, both arms and the club reaching toward the target, club level
+const AFTER={a:-54,b:-35,r:.45,dn:1};
 const BALL=()=>r1(geo(P.address).C[0]+4);
 LB.finish={hx:46,h:1,kl:[363,460],kt:[312,466],heel:1,pads:[.04,.95],hips:1};
 // lower body for any pose: backswing blends address to top by the shoulder turn; downswing follows the left arm from top to finish
@@ -106,7 +106,7 @@ function motion(keys,N=160){ // keys = [[time, [numbers]]]; gives back a functio
   return Array.from(b,(y,q)=>y+.5*u*(c[q]-a[q]+u*(2*a[q]-5*y+4*c[q]-d[q]+u*(3*(y-c[q])+d[q]-a[q]))))}}
 const TH={address:0,takeaway:-47,top:-89,lap:-70,impact:18,after:54,finish:108};
 const POSE={address:P.address,takeaway:P.takeaway,top:P.top,lap:P.lap,impact:P.impact,after:AFTER,finish:P.finish};
-const chan=k=>{const p=POSE[k],b=LB[k];return [p.a,p.b,TH[k],p.dn?1:0,b.hx,b.h,b.kl[0],b.kl[1],b.kt[0],b.kt[1],b.heel,b.pads[0],b.pads[1],{after:6}[k]||0,k==='finish'?1:0]};
+const chan=k=>{const p=POSE[k],b=LB[k];return [p.a,p.b,TH[k],p.dn?1:0,b.hx,b.h,b.kl[0],b.kl[1],b.kt[0],b.kt[1],b.heel,b.pads[0],b.pads[1],{top:-20}[k]||0,k==='finish'?1:0]};
 const track=motion(Object.keys(AT).map(k=>[AT[k],chan(k)]));
 function swing(t){const v=track(t),one=x=>Math.min(1,Math.max(0,x));
  return {p:{a:v[0],b:v[1],r:0,th:v[2],dn:one(v[3]),hub:v[13],fin:v[14]},lb:{hx:v[4],h:v[5],kl:[v[6],v[7]],kt:[v[8],v[9]],heel:one(v[10]),pads:[one(v[11]),one(v[12])],hips:t<.02||t>.92?0:t<.44?-1:1},toe:Math.min(1,Math.max(-1,(t-.682)/.03))}}
@@ -116,7 +116,7 @@ const reach=t=>172+18*Math.exp(-(((t-AT.impact+.012)/.04)**2)),at=t=>geo(swing(t
 const HIT=(()=>{let t=AT.lap;while(at(t).C[0]<geo(P.address).C[0]&&t<1)t+=.001;return t})();
 // Stikman at time t of the swing, as SVG inner markup; once struck, the ball flies off toward the target
 function figure(t,o={}){const s=swing(t),g=at(t),f=(t-HIT)/.045,gone=f>0;
- return man(g,{on:o.on||'',lb:s.lb,pads:o.pads===false?null:s.lb.pads,bx:gone?9999:BALL(),toe:s.toe})+(o.turn?hipTurn(g,s.lb):'')
+ return man(g,{on:o.on||'',lb:s.lb,pads:o.pads===false?null:o.pads||s.lb.pads,bx:gone?9999:BALL(),toe:s.toe})+(o.turn?hipTurn(g,s.lb):'')
  +(gone&&f<1.5?`<circle cx="${r1(BALL()+300*f)}" cy="${r1(551-190*f)}" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>`:'')}
 // the clubhead's path between two times, as points
 function path(t0,t1,n=120){const out=[];for(let i=0;i<=n;i++)out.push(at(t0+(t1-t0)*i/n).C);return out}
