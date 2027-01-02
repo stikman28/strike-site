@@ -77,7 +77,7 @@
         // the ground in cross section, with the push going down into it
         const push = (x, k, w) => k < .03 ? '' : `<g opacity="${Math.min(1, k * 1.6).toFixed(2)}">` + S.arrow([x, 582], [x, 590 + 60 * k], '#ffd43b', 13) + `</g><text x="${x + (w ? 26 : -26)}" y="632" text-anchor="${w ? 'start' : 'end'}" font-size="29" font-weight="700" fill="#fff" opacity="${k.toFixed(2)}">push down</text>`;
         const hips = k => { const c = [300 + lb.hx, 398], w = 40 + 26 * k; return S.arrow([c[0] + w - 12, c[1] + 9], [c[0] + w, c[1] - 1], 'var(--foot)', 7) + `<path d="M${r(c[0] - w)} ${c[1] - 1} Q${r(c[0])} ${c[1] + 30} ${r(c[0] + w)} ${c[1] - 1}" fill="none" stroke="var(--foot)" stroke-width="7" stroke-linecap="round"/>`; }, turning = Math.max(one * .4, two);
-        stage.innerHTML = paint('50 -66 580 736', 'Stikman swinging. Arrows show each foot pushing down into the ground.', `<rect x="-600" y="566" width="1800" height="400" fill="var(--turf2)"/>` + S.man(g, { on: '', lb, pads: p, bx: f > 0 ? 9999 : S.BALL(), toe: s.toe })
+        stage.innerHTML = paint('50 -66 580 736', 'Stikman swinging. Arrows show each foot pushing down into the ground.', `<rect x="-600" y="566" width="1800" height="400" fill="var(--turf2)"/>` + S.man(g, { on: '', lb, pads: p, bx: f > 0 ? 9999 : S.BALL() })
           + (turning > .03 ? `<g opacity="${Math.min(1, turning * 2).toFixed(2)}">${hips(turning)}</g>` : t < A.top ? S.hipTurn(g, lb) : '') + push(236, one, 0) + push(366, two, 1) + S.arrow([510, -44], [596, -44], 'var(--soft)', 6) + S.T(553, -6, 'target', { f: 38, c: 'var(--soft)' })
           + (f > 0 && f < 1.5 ? `<circle cx="${r(S.BALL() + 300 * f)}" cy="${r(551 - 190 * f)}" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>` : ''));
         const inside = Math.max(0, 1 - Math.abs(t - A.top) / .16), ring = (x, k) => k < .03 ? '' : `<ellipse cx="${x}" cy="78" rx="${r(44 + 8 * k)}" ry="${r(68 + 6 * k)}" fill="none" stroke="var(--foot)" stroke-width="6" opacity="${k.toFixed(2)}"/>`;
@@ -141,7 +141,7 @@
         const { g, lb, s } = frame(t, how), step = .0165 / HOW[how].slow; let dots = '';
         for (let q = A.top; q <= Math.min(t, .86); q += step) { const f = frame(q, how).g; dots += `<circle cx="${r(f.P[0])}" cy="${r(f.P[1])}" r="5" fill="var(--arm)"/><circle cx="${r(f.C[0])}" cy="${r(f.C[1])}" r="7" fill="var(--club)"/>`; }
         const f = (t - S.HIT) / .045, ball = how === 'fold' ? S.BALL() : f > 0 ? 9999 : S.BALL();
-        stage.innerHTML = paint(BOX, 'Stikman swinging. Dots mark the hands and the clubhead at equal slices of time.', dots + S.man(g, { on: 'sacr', lb, pads: lb.pads, bx: ball, toe: s.toe }) + S.hipTurn(g, lb)
+        stage.innerHTML = paint(BOX, 'Stikman swinging. Dots mark the hands and the clubhead at equal slices of time.', dots + S.man(g, { on: 'sacr', lb, pads: lb.pads, bx: ball }) + S.hipTurn(g, lb)
           + (f > 0 && f < 1.5 && how !== 'fold' ? `<circle cx="${r(S.BALL() + 300 * f)}" cy="${r(551 - 190 * f)}" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>` : ''));
         $('chart').innerHTML = chart(t);
         if (how !== 'all') { text('sayh', HOW[how].say[0]); text('sayp', HOW[how].say[1]); }

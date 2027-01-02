@@ -44,6 +44,12 @@ function head(g){
   +`<path d="M${r1(d-8)} ${m(19,12)} q8 7 16 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
  return `<g transform="translate(${x},${y}) rotate(${t})">${s}</g>`;
 }
+// clubhead = the small line, the same rule as the book's figures (visuals/chN pages): angled so it never reads as an open face.
+// ph = club angle, 0 hanging down, + toward the backswing. At the ball the line is the face edge, straight up and down behind the ball;
+// as the club rises it opens to a wide angle with the shaft, clockwise going back and coming down, the other way past the ball
+function clubhead(g,c,w){const [P,C]=[g.P,g.C],u=Math.atan2(C[1]-P[1],C[0]-P[0]),near=g.p.a+g.p.b;let ph=u*180/Math.PI-90;ph+=360*Math.round((near-ph)/360);
+ const m=Math.abs(ph),o=m<=15?-m:m<60?-15+(m-15)*70/45:m<=180?55:ph>0?Math.max(42,55-(m-180)*13/50):55,d=u+Math.sign(ph)*rad(o),l=m<=15?15:Math.min(17,15+(m-15)/10);
+ return L(C,[C[0]+Math.cos(d)*l,C[1]+Math.sin(d)*l],c,w)}
 // one Stikman. on = levers in color ('sacr'), pads = [trail, lead] darkness
 function man(g,o={}){
  const on=o.on??'sacr',ink='var(--ink)',w=ST==='C'?5:7,p=g.p,lb=o.lb===false?null:(o.lb||lbAuto(p)),hip=lb?[300+lb.hx,365]:[300,365],hw=70*(1-.4*(lb?lb.h:p.r)),hl=[hip[0]+hw/2,hip[1]],hr=[hip[0]-hw/2,hip[1]];
@@ -55,9 +61,7 @@ function man(g,o={}){
  const hi=k=>on.includes(k),W=o.w||10,da=k=>'';
  const seg=(k,a,b,ww)=>hi(k)?L(a,b,col(k),ww,da(k)):L(a,b,ink,k==='c'?4:w);
  s+=seg('r',g.R,g.E,W)+seg('r',g.E,g.P,W)+seg('s',g.R,g.S,W)+seg('a',g.S,g.P,W)+seg('c',g.P,g.C,W*.7);
- // the toe of the club stands square to the shaft: toe up going back, foreshortened at the ball, toe up going through
- const ux=g.C[0]-g.P[0],uy=g.C[1]-g.P[1],ul=Math.hypot(ux,uy)/16/(o.toe??-1),tk=`${r1(uy/ul)} ${r1(-ux/ul)}`;
- s+=`<path d="M${r1(g.C[0])} ${r1(g.C[1])} l${tk}" stroke="${hi('c')?col('c'):ink}" stroke-width="${hi('c')?W:6}" stroke-linecap="round"/>`;
+ s+=clubhead(g,hi('c')?col('c'):ink,hi('c')?W:6);
  s+=head(g);
  if(hi('s'))s+=dot(g.H,6);
  if(hi('s')||hi('a'))s+=dot(g.S);
@@ -81,7 +85,7 @@ const LB={address:{hx:0,h:0,kl:[350,465],kt:[252,465],heel:0,pads:[.35,.35],hips
  after:{hx:30,h:.85,kl:[364,459],kt:[308,470],heel:.8,pads:[.08,.9],hips:1}};
 // after the strike: right arm extended, both arms and the club reaching toward the target, club level
 const AFTER={a:-54,b:-35,r:.45,dn:1};
-const BALL=()=>r1(geo(P.address).C[0]+4);
+const BALL=()=>r1(geo(P.address).C[0]+16);
 LB.finish={hx:46,h:1,kl:[363,460],kt:[312,466],heel:1,pads:[.04,.95],hips:1};
 // lower body for any pose: backswing blends address to top by the shoulder turn; downswing follows the left arm from top to finish
 function lbAuto(p){const lr=(A,B,t)=>{t=Math.min(1,Math.max(0,t));const m=(a,b)=>a+(b-a)*t;return {hx:m(A.hx,B.hx),h:m(A.h,B.h),kl:[m(A.kl[0],B.kl[0]),m(A.kl[1],B.kl[1])],kt:[m(A.kt[0],B.kt[0]),m(A.kt[1],B.kt[1])],heel:m(A.heel,B.heel)}};
@@ -109,14 +113,14 @@ const POSE={address:P.address,takeaway:P.takeaway,top:P.top,lap:P.lap,impact:P.i
 const chan=k=>{const p=POSE[k],b=LB[k];return [p.a,p.b,TH[k],p.dn?1:0,b.hx,b.h,b.kl[0],b.kl[1],b.kt[0],b.kt[1],b.heel,b.pads[0],b.pads[1],{top:-20}[k]||0,k==='finish'?1:0]};
 const track=motion(Object.keys(AT).map(k=>[AT[k],chan(k)]));
 function swing(t){const v=track(t),one=x=>Math.min(1,Math.max(0,x));
- return {p:{a:v[0],b:v[1],r:0,th:v[2],dn:one(v[3]),hub:v[13],fin:v[14]},lb:{hx:v[4],h:v[5],kl:[v[6],v[7]],kt:[v[8],v[9]],heel:one(v[10]),pads:[one(v[11]),one(v[12])],hips:t<.02||t>.92?0:t<.44?-1:1},toe:Math.min(1,Math.max(-1,(t-.682)/.03))}}
+ return {p:{a:v[0],b:v[1],r:0,th:v[2],dn:one(v[3]),hub:v[13],fin:v[14]},lb:{hx:v[4],h:v[5],kl:[v[6],v[7]],kt:[v[8],v[9]],heel:one(v[10]),pads:[one(v[11]),one(v[12])],hips:t<.02||t>.92?0:t<.44?-1:1}}}
 // the body at time t; the club reaches a touch farther around the strike, so it meets the ball
 const reach=t=>172+18*Math.exp(-(((t-AT.impact+.012)/.04)**2)),at=t=>geo(swing(t).p,{Lc:reach(t)});
 // the moment the clubhead reaches the ball
 const HIT=(()=>{let t=AT.lap;while(at(t).C[0]<geo(P.address).C[0]&&t<1)t+=.001;return t})();
 // Stikman at time t of the swing, as SVG inner markup; once struck, the ball flies off toward the target
 function figure(t,o={}){const s=swing(t),g=at(t),f=(t-HIT)/.045,gone=f>0;
- return man(g,{on:o.on||'',lb:s.lb,pads:o.pads===false?null:o.pads||s.lb.pads,bx:gone||o.dry?9999:BALL(),toe:s.toe})+(o.turn?hipTurn(g,s.lb):'')
+ return man(g,{on:o.on||'',lb:s.lb,pads:o.pads===false?null:o.pads||s.lb.pads,bx:gone||o.dry?9999:BALL()})+(o.turn?hipTurn(g,s.lb):'')
  +(gone&&!o.dry&&f<1.5?`<circle cx="${r1(BALL()+300*f)}" cy="${r1(551-190*f)}" r="8" fill="var(--bg)" stroke="var(--soft)" stroke-width="2.5"/>`:'')}
 // the clubhead's path between two times, as points
 function path(t0,t1,n=120){const out=[];for(let i=0;i<=n;i++)out.push(at(t0+(t1-t0)*i/n).C);return out}
@@ -131,7 +135,7 @@ function pendulum(u, size) {
   const A = LB.address, B = u >= 0 ? LB.top : LB.after, t = Math.abs(u) * (size ? .8 : .5);
   const mv = (i, j) => [m(i[0], j[0], t), m(i[1], j[1], t)];
   const lb = { hx: m(A.hx, B.hx, t), h: m(A.h, B.h, t), kl: mv(A.kl, B.kl), kt: mv(A.kt, B.kt), heel: m(A.heel, B.heel, t), pads: mv(A.pads, B.pads), hips: 0 };
-  return { p, lb, toe: Math.min(1, Math.max(-1, -1 - u / .15)) };
+  return { p, lb };
 }
 const api = { P, LB, AFTER, BALL, geo, man, hinge, hipTurn, lbAuto, motion, reach, swing, AT, HIT, figure, path, pendulum, L, T, dot, arrow, r1, rad, dir, ease,
   get look() { return ST; }, set look(v) { ST = v; } };

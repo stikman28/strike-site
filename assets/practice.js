@@ -7,9 +7,9 @@ window.Practice = { stop() {}, busy: false }; // whichever figure is moving; sta
   const $ = id => document.getElementById(id), S = window.Stikman, stage = $('pstage'), svg = stage.querySelector('svg');
   const st = { len: '0', set: '10', pace: '4' };
   let raf = 0, t0 = 0, last = -1, audio = null, lock = null;
-  svg.setAttribute('viewBox', '20 20 580 570'); svg.setAttribute('aria-label', 'Stikman making pendulum swings');
+  svg.setAttribute('viewBox', '30 12 596 586'); svg.setAttribute('aria-label', 'Stikman making pendulum swings');
 
-  const draw = u => { const q = S.pendulum(u, +st.len); svg.innerHTML = S.man(S.geo(q.p), { on: 'ac', lb: q.lb, pads: q.lb.pads, bx: S.BALL(), toe: q.toe }); };
+  const draw = u => { const q = S.pendulum(u, +st.len); svg.innerHTML = S.man(S.geo(q.p), { on: 'ac', lb: q.lb, pads: q.lb.pads, bx: S.BALL() }); };
   for (const id of Object.keys(st)) {
     const box = $(id), show = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st[id]));
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || raf) return; st[id] = b.dataset.v; show(); if (id === 'len') draw(1); }); show();
